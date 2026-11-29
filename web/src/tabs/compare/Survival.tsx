@@ -137,7 +137,8 @@ export default function Survival() {
   const rows = useData<Row[]>('piece_survival.json')
   const { groups } = useCompareGroups()
   const [mode, setMode] = useState<'a' | 'b' | 'diff'>('a')
-  const [selected, setSelected] = useState('d1')
+  // Nothing selected at first; clicking the selected piece again deselects it.
+  const [selected, setSelected] = useState<string | null>(null)
   const [hovered, setHovered] = useState<string | null>(null)
   const focus = hovered ?? selected
 
@@ -147,6 +148,7 @@ export default function Survival() {
   // The focused piece across every Elo bracket, once per opening the groups use (one line if
   // both groups use the same opening, in ink; else one per group, in its color).
   const chart = useMemo(() => {
+    if (!focus) return null
     const series =
       groups.a.opening === groups.b.opening
         ? [{ opening: groups.a.opening, color: TEXT }]
@@ -181,8 +183,13 @@ export default function Survival() {
     } as VisualizationSpec
   }, [rows, focus, groups])
 
-  const i = slotOf(focus)
-  const diff = B.rate[i] - A.rate[i]
+  const i = focus ? slotOf(focus) : -1
+  const diff = focus ? B.rate[i] - A.rate[i] : 0
+  // With nothing selected, the card points at the piece the groups disagree on most (kings
+  // always survive, so they never qualify).
+  const biggest = SLOT_SQUARES.map((sq, k) => ({ sq, d: B.rate[k] - A.rate[k] })).reduce((m, x) =>
+    Math.abs(x.d) > Math.abs(m.d) ? x : m,
+  )
 
   const square = (rank: number, file: number) => {
     const sq = FILES[file] + rank
@@ -191,7 +198,7 @@ export default function Survival() {
     return (
       <div
         key={sq}
-        onClick={() => slot >= 0 && setSelected(sq)}
+        onClick={() => slot >= 0 && setSelected((cur) => (cur === sq ? null : sq))}
         onMouseEnter={() => slot >= 0 && setHovered(sq)}
         onMouseLeave={() => setHovered(null)}
         style={{
@@ -277,32 +284,63 @@ export default function Survival() {
               alignItems: 'center',
             }}
           >
-            <Stack gap={8}>
-              <Text fz={26} fw={800} c="orange.6" lh={1.1}>
-                {pieceName(focus)}
-              </Text>
-              <Text size="sm">
-                <b style={{ color: ORANGE }}>A · {groupLabel(groups.a)}</b>
-                <br />
-                survives {pct(A.rate[i])}
-                {A.takenOn[i] && <>; when taken, on move {A.takenOn[i]!.toFixed(0)}</>}
-              </Text>
-              <Text size="sm">
-                <b style={{ color: BLUE }}>B · {groupLabel(groups.b)}</b>
-                <br />
-                survives {pct(B.rate[i])}
-                {B.takenOn[i] && <>; when taken, on move {B.takenOn[i]!.toFixed(0)}</>}
-              </Text>
-              <Text size="sm" fw={600}>
-                {Math.abs(diff) < 0.005
-                  ? 'Both groups keep it about as often.'
-                  : `Group ${diff > 0 ? 'B' : 'A'} keeps it ${Math.abs(diff * 100).toFixed(1)} points more often.`}
-              </Text>
-              <Text size="xs" c="dimmed">
-                {A.games.toLocaleString()} games in A, {B.games.toLocaleString()} in B
-              </Text>
-            </Stack>
-            <VegaEmbed spec={chart} options={VEGA_OPTIONS} style={{ width: '100%' }} />
+            {focus && chart ? (
+              <>
+              <Stack gap={8}>
+                <Text fz={26} fw={800} c="orange.6" lh={1.1}>
+                  {pieceName(focus)}
+                </Text>
+                <Text size="sm">
+                  <b style={{ color: ORANGE }}>A · {groupLabel(groups.a)}</b>
+                  <br />
+                  survives {pct(A.rate[i])}
+                  {A.takenOn[i] && <>; when taken, on move {A.takenOn[i]!.toFixed(0)}</>}
+                </Text>
+                <Text size="sm">
+                  <b style={{ color: BLUE }}>B · {groupLabel(groups.b)}</b>
+                  <br />
+                  survives {pct(B.rate[i])}
+                  {B.takenOn[i] && <>; when taken, on move {B.takenOn[i]!.toFixed(0)}</>}
+                </Text>
+                <Text size="sm" fw={600}>
+                  {Math.abs(diff) < 0.005
+                    ? 'Both groups keep it about as often.'
+                    : `Group ${diff > 0 ? 'B' : 'A'} keeps it ${Math.abs(diff * 100).toFixed(1)} points more often.`}
+                </Text>
+                <Text size="xs" c="dimmed">
+                  {A.games.toLocaleString()} games in A, {B.games.toLocaleString()} in B
+                </Text>
+              </Stack>
+                <VegaEmbed spec={chart} options={VEGA_OPTIONS} style={{ width: '100%' }} />
+              </>
+            ) : (
+              <Stack gap={10} style={{ gridColumn: '1 / -1' }}>
+                <Text fz={26} fw={800} c="orange.6" lh={1.1}>
+                  Pick a piece
+                </Text>
+                <Text>
+                  Hover a piece to see how often it survives in each group and across every rating. Click it to keep it
+                  selected; click it again to let go.
+                </Text>
+                <Text>
+                  Biggest difference between the groups: the{' '}
+                  <Text
+                    span
+                    fw={700}
+                    td="underline"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => setSelected(biggest.sq)}
+                  >
+                    {pieceName(biggest.sq).toLowerCase()}
+                  </Text>
+                  , which group {biggest.d > 0 ? 'B' : 'A'} keeps {Math.abs(biggest.d * 100).toFixed(1)} points more
+                  often.
+                </Text>
+                <Text size="xs" c="dimmed">
+                  {A.games.toLocaleString()} games in A, {B.games.toLocaleString()} in B
+                </Text>
+              </Stack>
+            )}
           </div>
         </div>
       </Group>

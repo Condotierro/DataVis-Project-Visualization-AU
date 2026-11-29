@@ -37,7 +37,7 @@ const dumbbellSpec = (metric: Metric, order: string[], aLabel: string, bLabel: s
   },
   layer: [
     ...(metric === 'score'
-      ? [{ mark: { type: 'rule' as const, color: '#b9b8b5', strokeDash: [4, 3] }, encoding: { x: { datum: 0.5 } }, data: { values: [{}] } }]
+      ? [{ mark: { type: 'rule' as const, color: '#b9b8b5', strokeDash: [4, 3] }, encoding: { x: { datum: 0.5 } } }]
       : []),
     {
       mark: { type: 'rule' as const, color: '#b9b8b5', strokeWidth: 3 },
