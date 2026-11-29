@@ -24,7 +24,10 @@ from extract import time_class
 from openings import opening_name
 
 ELO_BIN = 200
-TOP_OPENINGS = 40  # enough points for the openings scatterplot
+# "Opening names" drill-down (openings_by_name): a name needs this many games to get its own
+# row, and a family with fewer such names is split by variation instead.
+NAME_MIN_GAMES = 30
+NAME_SPLIT = 4
 MOVES_BIN = 5  # game length bin width, in full moves
 
 # The ECO groups and families the group settled on, read from the CSV at the repo root (Baran's,
@@ -123,12 +126,38 @@ def results_by_elo(games: pl.LazyFrame) -> pl.DataFrame:
     )
 
 
-def openings_by_elo(games: pl.LazyFrame) -> pl.DataFrame:
+def openings_by_name(games: pl.LazyFrame) -> pl.DataFrame:
+    """The openings inside each ECO family, for the app's "Opening names" drill-down.
+
+    A row is (group, family, opening_family = the name, elo_bracket) with result counts. The
+    name is Lichess's opening name before the ":", except in families that would get fewer than
+    NAME_SPLIT such names (Sicilian, Caro-Kann, Ruy Lopez, ...): there it goes down to the
+    variation ("Sicilian Defense: Alapin Variation"). Names with fewer than NAME_MIN_GAMES games
+    are pooled as "Other lines", so a family's names add up to the family.
+    """
+    games = games.drop_nulls("eco_family")
+    big = (
+        games.group_by("eco_family", "opening_family").len()
+        .filter(pl.col("len") >= NAME_MIN_GAMES)
+        .group_by("eco_family").agg(n=pl.len())
+    )
+    named = (
+        games.join(big, on="eco_family", how="left")
+        .with_columns(
+            name=pl.when(pl.col("n").fill_null(0) < NAME_SPLIT)
+            .then(pl.col("opening").str.split(",").list.first().str.strip_chars())
+            .otherwise(pl.col("opening_family"))
+        )
+    )
+    counts = named.group_by("eco_family", "name").len()
     return (
-        games.join(top_openings(games, TOP_OPENINGS), on="opening_family")
-        .group_by("opening_family", "elo_bracket")
+        named.join(counts, on=["eco_family", "name"])
+        .with_columns(name=pl.when(pl.col("len") >= NAME_MIN_GAMES).then(pl.col("name")).otherwise(pl.lit("Other lines")))
+        .group_by("eco_order", "eco_group", "eco_family", "name", "elo_bracket")
         .agg(result_counts())
-        .sort("opening_family", "elo_bracket")
+        .rename({"eco_group": "group", "eco_family": "family", "name": "opening_family"})
+        .sort("eco_order", "opening_family", "elo_bracket")
+        .drop("eco_order")
         .collect()
     )
 
@@ -140,8 +169,8 @@ def eco_family(column: int) -> pl.Expr:
 
 
 def openings_by_eco(games: pl.LazyFrame) -> pl.DataFrame:
-    """Like openings_by_elo, but grouped into ECO_FAMILIES (named opening_family so the app reads
-    both alike), plus each family's group. Games without a valid ECO code are dropped."""
+    """Results per ECO family (in a column named opening_family, as in openings_by_name, so the
+    app reads both alike), plus each family's group. Games without a valid ECO code are dropped."""
     unmatched = games.filter(pl.col("eco_family").is_null()).select(pl.len()).collect().item()
     if unmatched:
         print(f"{unmatched:,} games have no ECO code in {ECO_GROUPS_CSV.name}, left out of the ECO views")
@@ -195,10 +224,6 @@ def game_endings(games: pl.LazyFrame) -> pl.DataFrame:
 
 
 SQUARES = [f"{f}{r}" for r in "12345678" for f in "abcdefgh"]  # a1, b1, ..., h8
-
-
-def top_openings(games: pl.LazyFrame, n: int) -> pl.LazyFrame:
-    return games.group_by("opening_family").len().sort("len", descending=True).head(n).select("opening_family")
 
 
 def parsed_moves(games: pl.LazyFrame, *extra: str) -> pl.LazyFrame:
@@ -369,6 +394,19 @@ def habits(games: pl.LazyFrame) -> pl.DataFrame:
     )
 
 
+def write_nested_names(df: pl.DataFrame, path: Path) -> None:
+    """openings_by_name, nested so the long family and group names appear once:
+    [{"group", "family", "names": {name: [[elo_bracket, games, white, draw, black], ...]}}]"""
+    out: list[dict] = []
+    for r in df.iter_rows(named=True):
+        if not out or out[-1]["family"] != r["family"]:
+            out.append({"group": r["group"], "family": r["family"], "names": {}})
+        cells = [r[k] for k in ("elo_bracket", "games", "white", "draw", "black")]
+        out[-1]["names"].setdefault(r["opening_family"], []).append(cells)
+    path.write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False))
+    print(f"wrote {path} ({len(df):,} rows, {path.stat().st_size / 1024:.1f} KB)")
+
+
 def write_json(df: pl.DataFrame, path: Path) -> None:
     path.write_text(json.dumps(df.to_dicts(), separators=(",", ":")))
     print(f"wrote {path} ({len(df):,} rows, {path.stat().st_size / 1024:.1f} KB)")
@@ -383,7 +421,7 @@ def main() -> None:
 
     games = with_common_columns(load_games(args.games)).cache()
     write_json(results_by_elo(games), args.out / "results_by_elo.json")
-    write_json(openings_by_elo(games), args.out / "openings_by_elo.json")
+    write_nested_names(openings_by_name(games), args.out / "openings_by_name.json")
     write_json(openings_by_eco(games), args.out / "openings_by_eco.json")
     write_json(square_heatmap(games), args.out / "square_heatmap.json")
     # The board for single openings, picked in the app; "All openings" uses the file above.

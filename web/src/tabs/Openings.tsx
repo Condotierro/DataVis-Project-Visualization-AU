@@ -2,6 +2,7 @@ import {
 	Checkbox,
 	MultiSelect,
 	SegmentedControl,
+	Select,
 	Text,
 	Title,
 } from "@mantine/core";
@@ -28,7 +29,8 @@ import { TabSection } from "../lib/TabSection";
 import { PANEL, TRUE_BLUE, VEGA_OPTIONS } from "../lib/theme";
 
 type Row = {
-	group?: string; // ECO grouping only: "After e4 e5", "After d4", ...
+	group: string; // "After e4 e5", "After d4", ...
+	family?: string; // name grouping only: the ECO family the name belongs to
 	opening_family: string;
 	elo_bracket: number;
 	games: number;
@@ -38,8 +40,8 @@ type Row = {
 };
 
 const ROW = 17; // px per opening; every opening gets a labeled row
-// Room for the opening names left of the ranking: the ECO family names are much longer.
-const LABEL_WIDTH = { eco: 300, name: 140 } as const;
+// Room for the opening names left of the ranking (variation names can be long too).
+const LABEL_WIDTH = { eco: 300, name: 300 } as const;
 
 type Side = "white" | "black";
 const SIDE_NAME = { white: "White", black: "Black" } as const;
@@ -164,12 +166,29 @@ const rankingSpec = (
 const COMPARED = 15; // default pick with name families: this many most played openings
 const COMPARED_ROW = 24; // px per opening in the two comparison charts
 
-// Two ways to group openings: the group's ECO families (openings_by_eco.json, 19 families in 4
-// groups, from opening_groups_by_eco.csv at the repo root) or the opening name before the ":"
-// (openings_by_elo.json, the 40 most played). With ECO families the user picks a group first,
-// and every chart shows only that group's families.
+// Two levels: the group's ECO families (openings_by_eco.json, 19 families in 4 groups, from
+// opening_groups_by_eco.csv at the repo root), or the Lichess openings inside one family
+// (openings_by_name.json; see openings_by_name() in aggregate.py). Either way the user picks a
+// group first; with names, also a family, and the charts show only that family's openings.
 type Grouping = "eco" | "name";
-const GROUPING_FILE = { eco: "openings_by_eco.json", name: "openings_by_elo.json" } as const;
+// openings_by_name.json, nested so the long names appear once:
+// [{group, family, names: {name: [[elo_bracket, games, white, draw, black], ...]}}]
+type NameFile = { group: string; family: string; names: Record<string, number[][]> }[];
+const flattenNames = (file: NameFile): Row[] =>
+	file.flatMap(({ group, family, names }) =>
+		Object.entries(names).flatMap(([name, cells]) =>
+			cells.map(([elo_bracket, games, white, draw, black]) => ({
+				group,
+				family,
+				opening_family: name,
+				elo_bracket,
+				games,
+				white,
+				draw,
+				black,
+			})),
+		),
+	);
 
 // White wins, draws and black wins: the full split behind the win rates above.
 const resultsSpec: VisualizationSpec = {
@@ -288,34 +307,36 @@ const ciLabel = (s: { lo: number; hi: number }) =>
 
 export default function Openings() {
 	const [grouping, setGrouping] = useState<Grouping>("eco");
-	const fileRows = useData<Row[]>(GROUPING_FILE[grouping]);
+	const ecoRows = useData<Row[]>("openings_by_eco.json");
+	const nameFile = useData<NameFile>(grouping === "name" ? "openings_by_name.json" : null);
+	const nameRows = useMemo(() => (nameFile ? flattenNames(nameFile) : undefined), [nameFile]);
+	const fileRows = grouping === "eco" ? ecoRows : nameRows;
 	const all = useData<Row[]>("results_by_elo.json");
 	const { inRange } = useEloFilter();
 	const [side, setSide] = useState<Side>("white");
 
-	// ECO groups in file order (the CSV's), and the one picked; null = the first.
-	const groups = useMemo(
-		() =>
-			grouping === "eco"
-				? [...new Set((fileRows ?? []).map((r) => r.group!))]
-				: [],
-		[grouping, fileRows],
-	);
+	// ECO groups and their families in file order (the CSV's), and the ones picked; null = the first.
+	const groups = useMemo(() => [...new Set((ecoRows ?? []).map((r) => r.group))], [ecoRows]);
 	const [pickedGroup, setGroup] = useState<string | null>(null);
 	const group =
 		pickedGroup && groups.includes(pickedGroup) ? pickedGroup : groups[0];
-	// Every row the charts may show: the picked group's families, or all name families.
+	const families = useMemo(
+		() => [...new Set((ecoRows ?? []).filter((r) => r.group === group).map((r) => r.opening_family))],
+		[ecoRows, group],
+	);
+	const [pickedFamily, setFamily] = useState<string | null>(null);
+	const family =
+		pickedFamily && families.includes(pickedFamily) ? pickedFamily : families[0];
+	// Every row the charts may show: the picked group's families, or the picked family's names.
 	const rows = useMemo(
 		() =>
-			fileRows && grouping === "eco"
-				? fileRows.filter((r) => r.group === group)
-				: fileRows,
-		[fileRows, grouping, group],
+			fileRows?.filter((r) => (grouping === "eco" ? r.group === group : r.family === family)),
+		[fileRows, grouping, group, family],
 	);
 
-	// One pick per ECO group and one for name families, so switching back and forth keeps each.
+	// One pick per ECO group and one per family, so switching back and forth keeps each.
 	// Missing = the default pick.
-	const pickKey = grouping === "eco" ? `eco:${group}` : "name";
+	const pickKey = grouping === "eco" ? `eco:${group}` : `name:${family}`;
 	const [picks, setPicks] = useState<Record<string, string[]>>({});
 
 	// Every opening in the data, most played overall first.
@@ -421,13 +442,13 @@ export default function Openings() {
 	return (
 		<TabSection
 			title={`Which openings are good for ${side}?`}
-			description={`Each row is an opening family (${grouping === "eco" ? "by ECO code range, in the group picked below" : "the opening name before the colon, 40 most played"}), ranked by white's wins minus black's, from best for white at the top to best for black at the bottom. The order stays the same whatever you pick above. Openings right of the dashed line do better for ${side} than the average game. Each bar is the 95% interval for ${side}'s win rate: an opening whose bar crosses the line isn't clearly different from average, and a wide bar means few games (hover for the count). Openings with fewer than ${MIN_GAMES} games in the Elo filter are hidden.`}
+			description={`Each row is ${grouping === "eco" ? "an opening family (by ECO code range, in the group picked below)" : "one opening inside the family picked below, by its Lichess name (split by variation in families that are mostly one opening, like the Sicilian; names with fewer than 30 games are pooled as “Other lines”)"}, ranked by white's wins minus black's, from best for white at the top to best for black at the bottom. The order stays the same whatever you pick above. Openings right of the dashed line do better for ${side} than the average game. Each bar is the 95% interval for ${side}'s win rate: an opening whose bar crosses the line isn't clearly different from average, and a wide bar means few games (hover for the count). Openings with fewer than ${MIN_GAMES} games in the Elo filter are hidden.`}
 			controls={
 				<>
 					<SegmentedControl
 						data={[
 							{ value: "eco", label: "ECO families" },
-							{ value: "name", label: "Opening names" },
+							{ value: "name", label: "Openings in a family" },
 						]}
 						value={grouping}
 						onChange={(v) => setGrouping(v as Grouping)}
@@ -444,13 +465,15 @@ export default function Openings() {
 			}
 			loading={!rows || !all}
 		>
-			{grouping === "eco" && (
-				<SegmentedControl
-					data={groups}
-					value={group}
-					onChange={setGroup}
-					fullWidth
-					mb="sm"
+			<SegmentedControl data={groups} value={group} onChange={setGroup} fullWidth mb="sm" />
+			{grouping === "name" && (
+				<Select
+					label="Family"
+					data={families}
+					value={family}
+					onChange={(v) => v && setFamily(v)}
+					allowDeselect={false}
+					maw={480}
 				/>
 			)}
 			<OpeningPicker
