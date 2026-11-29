@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Group, RangeSlider, SegmentedControl, Stack, Text, Title } from '@mantine/core'
+import { SegmentedControl, Stack, Text, Title } from '@mantine/core'
 import { VegaEmbed } from 'react-vega'
 import type { VisualizationSpec } from 'vega-embed'
 import { useData } from '../lib/data'
@@ -26,15 +26,12 @@ const TIME_CLASSES = ['bullet', 'blitz', 'rapid', 'classical']
 // Brackets with fewer games get confidence intervals too wide to read (±3 points and more).
 const MIN_DRAW_GAMES = 1000
 
-const FULL: [number, number] = [0, 100]
-
 const spec: VisualizationSpec = {
   $schema: 'https://vega.github.io/schema/vega-lite/v6.json',
   data: { name: 'table' }, // placeholder, filled in below
   width: 'container',
   height: 360,
-  // clip: when the y axis is zoomed, bars are cut at the plot's edges instead of spilling out.
-  mark: { ...RESULT_MARK, clip: true },
+  mark: RESULT_MARK,
   encoding: {
     x: {
       field: 'band',
@@ -100,11 +97,7 @@ const drawSpec: VisualizationSpec = {
 export default function ResultsByElo() {
   const rows = useData<Row[]>('results_by_elo.json')
   const [timeClass, setTimeClass] = useState('all')
-  // The slider moves `zoomDraft` while dragging; the chart only re-embeds on release.
-  const [zoomDraft, setZoomDraft] = useState(FULL)
-  const [zoom, setZoom] = useState(FULL)
   const { range, inRange } = useEloFilter()
-  const zoomed = zoom[0] > 0 || zoom[1] < 100
 
   const filtered = useMemo(
     () => (rows ?? []).filter((r) => timeClass === 'all' || r.time_class === timeClass),
@@ -116,9 +109,8 @@ export default function ResultsByElo() {
     // The Elo filter snaps to these same ranges, so a range is either wholly in or out.
     const bandsInRange = new Set(banded.filter((r) => inRange(r.elo_bracket)).map((r) => r.band))
     const values = toResultRows(sumResults(banded, 'band')).map((r) => ({ ...r, inRange: bandsInRange.has(r.band) }))
-    const y = { ...(spec as { encoding: { y: object } }).encoding.y, scale: { domain: [zoom[0] / 100, zoom[1] / 100] } }
-    return { ...spec, data: { values }, encoding: { ...(spec as { encoding: object }).encoding, y } } as VisualizationSpec
-  }, [filtered, inRange, zoom])
+    return { ...spec, data: { values } } as VisualizationSpec
+  }, [filtered, inRange])
 
   const drawFullSpec = useMemo(() => {
     const values = sumResults(filtered, 'elo_bracket')
@@ -147,51 +139,12 @@ export default function ResultsByElo() {
   return (
     <TabSection
       title="Who wins, by rating?"
-      description={`Share of white wins, draws and black wins for each Elo range. Hover a segment for counts. Use the slider to zoom the y axis on the small differences.${range ? ' Ranges outside the Elo filter are dimmed.' : ''}`}
+      description={`Share of white wins, draws and black wins for each Elo range. Hover a segment for counts.${range ? ' Ranges outside the Elo filter are dimmed.' : ''}`}
       controls={
-        <>
-          {present.length > 1 && (
-            <SegmentedControl data={['all', ...present]} value={timeClass} onChange={setTimeClass} />
-          )}
-          <Group gap="sm" wrap="nowrap" w={340} maw="100%">
-            <Text size="sm" fw={600} style={{ whiteSpace: 'nowrap' }}>
-              Y axis
-            </Text>
-            <RangeSlider
-              flex={1}
-              min={0}
-              max={100}
-              step={1}
-              minRange={5}
-              value={zoomDraft}
-              onChange={setZoomDraft}
-              onChangeEnd={setZoom}
-              label={(v) => `${v}%`}
-              marks={[0, 25, 50, 75, 100].map((v) => ({ value: v, label: `${v}%` }))}
-            />
-          </Group>
-        </>
+        present.length > 1 && <SegmentedControl data={['all', ...present]} value={timeClass} onChange={setTimeClass} />
       }
       loading={!rows}
     >
-      {zoomed && (
-        <Text size="sm" c="orange.8" fw={600}>
-          Zoomed to {zoom[0]}%–{zoom[1]}%. Bars no longer start at 0, so compare where the boundaries sit, not the bar
-          lengths.{' '}
-          <Text
-            span
-            inherit
-            td="underline"
-            style={{ cursor: 'pointer' }}
-            onClick={() => {
-              setZoom(FULL)
-              setZoomDraft(FULL)
-            }}
-          >
-            Reset
-          </Text>
-        </Text>
-      )}
       <VegaEmbed spec={fullSpec} options={VEGA_OPTIONS} style={{ width: '100%' }} />
       <Stack gap={4} mt="lg">
         <Title order={4}>Draws become more common with rating</Title>

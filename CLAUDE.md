@@ -33,6 +33,7 @@ Preprocessing (Python ≥3.12, managed by uv; run from `preprocessing/`):
 uv run extract.py ../data/raw/dev_sample_100k.pgn.zst          # or ../dataset/lichess_db_standard_rated_2026-09.pgn.zst [--limit N] [--every K]
 uv run aggregate.py ../New_Sampling.zip                       # writes ../web/public/data/*.json (~20 s)
 uv run aggregate.py ../data/interim/games.parquet              # same, from extract.py output
+uv run survival.py ../New_Sampling.zip                        # piece_survival.json (~40 s, replays every game)
 ```
 
 Web (run from `web/`):
@@ -54,6 +55,8 @@ There are no tests.
 - Time class is computed from `TimeControl` with Lichess's rule (estimated duration = base + 40 × increment). It is not taken from `Event`, because Swiss and arena events break that header.
 - `aggregate.py` has one function per output JSON file and uses polars lazy frames. It derives `elo_bracket` (average of both players, 200-wide bins clipped to 600–2800) and `opening_family` (the opening name before the `:`).
 - The ECO grouping (4 groups, 19 families), used by the Openings, Board heatmap and How games end tabs, is read from `opening_groups_by_eco.csv` at the repo root, which a teammate maintains. Change groups or ECO ranges there, not in code, then rerun `aggregate.py`.
+- `survival.py` is the one stage that replays games (python-chess, all cores), because it must know *which* piece was captured. It writes `piece_survival.json` per ECO family × Elo bracket. Rerun it when the sample changes.
+- `habits.json` stores each habit as a `[numerator, denominator]` pair per ECO family × Elo bracket, so the app can sum any mix before dividing.
 - Board-square stats come straight from the move notation. The destination square is the last square in the move token, and castling is mapped to the king's target square. No board replay is needed.
 
 **Web**
@@ -63,6 +66,7 @@ There are no tests.
 - `src/lib/chess.ts` holds the shared result encoding: the white/draw/black color scale, `sumResults()` to collapse rows over a dimension, and `toResultRows()` to convert wide counts to long rows for Vega stacking. Reuse it so every tab colors results the same way.
 - Vega-Lite specs are module-level constants with a placeholder `data: { name: 'table' }`. Each tab injects `data: { values }` inside a `useMemo`. react-vega v8 tears down and re-embeds the chart whenever the spec object identity changes, so memoize the spec.
 - `src/lib/theme.ts` holds the look: the Mantine theme (light, Figtree, colors from the group palette in `color palette`: orange for UI highlights, blue for data) and `VEGA_OPTIONS`, the Vega config for fonts and axis colors. Pass `options={VEGA_OPTIONS}` to every `VegaEmbed`, and use its `PANEL` color where a chart needs a background-colored stroke.
+- The "Compare groups" tab (`src/tabs/Compare.tsx`, sections in `src/tabs/compare/`) compares two groups, each an Elo range plus an ECO family. The groups live in `src/lib/compareGroups.ts` (localStorage), and the pickers in `GroupPickers.tsx`. It sets `ownEloFilter`, so `App.tsx` hides the global Elo brush on it.
 - `src/lib/TabSection.tsx` provides the standard layout for a tab: title, description, a row of controls, and the chart.
 
 **Deploy**: `.github/workflows/deploy.yml` builds `web/` and publishes it to Pages on every push to `main`. The work branch is `chess-project`. The repo is private, which means Pages needs the owner (Condotierro) to have GitHub Pro and to set Pages Source to "GitHub Actions".

@@ -17,7 +17,8 @@ export default function App() {
   // The active tab lives in the URL hash (e.g. .../#openings) so tabs can be linked directly.
   const [hash, setHash] = useHash()
   const active = tabs.find((t) => `#${t.id}` === hash)?.id ?? tabs[0].id
-  const ActiveTab = tabs.find((t) => t.id === active)!.component
+  const activeTab = tabs.find((t) => t.id === active)!
+  const ActiveTab = activeTab.component
   const meta = useData<Meta>('meta.json')
   const [opened, { toggle, close }] = useDisclosure()
 
@@ -71,7 +72,7 @@ export default function App() {
 
         <AppShell.Main>
           {/* Above the tab, so the brush survives switching tabs and filters all of them. */}
-          <EloBrush />
+          {!activeTab.ownEloFilter && <EloBrush />}
           <ActiveTab key={active} />
         </AppShell.Main>
       </AppShell>

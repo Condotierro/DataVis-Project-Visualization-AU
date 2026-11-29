@@ -1,6 +1,6 @@
 // Shared encodings so every tab colors things the same way.
 
-import { BLUE, MUTED, PAGE, TEXT } from './theme'
+import { BLUE, MUTED, PANEL, TEXT } from './theme'
 
 // One accent with one meaning across all tabs: the observed data a chart is about
 // (actual score, time forfeits, openings). Everything else is grey: CONTEXT for the
@@ -14,7 +14,7 @@ export const DIMMED = 0.25
 // White/black wins use the piece colors themselves; draws sit in between. The result
 // is ordinal (score 1 / ½ / 0), so a monotone lightness ramp fits it.
 export const RESULT_DOMAIN = ['White wins', 'Draw', 'Black wins']
-export const RESULT_COLORS = [PAGE, '#a3a29f', TEXT]
+export const RESULT_COLORS = [PANEL, '#a3a29f', TEXT]
 // "White wins" is barely darker than the white panel, so an INK outline keeps the
 // segment from reading as background.
 export const RESULT_MARK = { type: 'bar', stroke: INK, strokeWidth: 0.75 } as const

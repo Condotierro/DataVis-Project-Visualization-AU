@@ -305,6 +305,70 @@ def square_events(games: pl.LazyFrame) -> pl.DataFrame:
     return square_rows(counts, key)
 
 
+def habits(games: pl.LazyFrame) -> pl.DataFrame:
+    """Small "habits" per ECO family and Elo bracket, all read from the SAN without a board replay.
+
+    One row per (opening_family, elo_bracket), each metric a [numerator, denominator] pair, so
+    the app can add up any mix of brackets and openings before dividing.
+    Shares (never_castled, checkmate, ...) are num/den; means (castle_move, avg_moves) are
+    sum/count. Per-side metrics count each player of a game once.
+    """
+    key = ["opening_family", "elo_bracket"]
+    g = games.select(
+        pl.col("eco_family").alias("opening_family"),
+        "elo_bracket",
+        san=pl.col("moves").str.split(" ").list.eval(pl.element().filter(pl.element() != "")),
+    )
+    own = pl.concat([
+        g.select(*key, san=pl.col("san").list.gather_every(2)),
+        g.select(*key, san=pl.col("san").list.gather_every(2, offset=1)),
+    ])
+    castle = pl.element().str.starts_with("O-O")
+    sides = own.with_columns(
+        castled=pl.col("san").list.eval(castle).list.any(),
+        long_castle=pl.col("san").list.eval(pl.element().str.starts_with("O-O-O")).list.any(),
+        castle_move=pl.col("san").list.eval(castle).list.arg_max() + 1,
+        early_queen=pl.col("san").list.head(5).list.eval(pl.element().str.starts_with("Q")).list.any(),
+        promotions=pl.col("san").list.eval(pl.element().str.contains("=", literal=True)).list.sum(),
+        under=pl.col("san").list.eval(pl.element().str.contains("=[NBR]")).list.sum(),
+    )
+    n_sides = pl.len()
+    per_side = sides.group_by(key).agg(
+        pl.struct(num=(~pl.col("castled")).sum(), den=n_sides).alias("never_castled"),
+        pl.struct(num=pl.col("long_castle").sum(), den=n_sides).alias("castled_long"),
+        pl.struct(num=pl.col("castle_move").filter(pl.col("castled")).sum(), den=pl.col("castled").sum()).alias("castle_move"),
+        pl.struct(num=pl.col("early_queen").sum(), den=n_sides).alias("early_queen"),
+        pl.struct(num=pl.col("under").sum(), den=pl.col("promotions").sum()).alias("underpromotion"),
+    )
+
+    last = pl.col("san").list.last()
+    mate = last.str.ends_with("#")
+    # Pawn mates have no piece letter ("exf7#"), so P is whatever isn't a piece move.
+    mater = pl.when(last.str.slice(0, 1).is_in(list("QRBNK"))).then(last.str.slice(0, 1)).otherwise(pl.lit("P"))
+    per_game = g.with_columns(plies=pl.col("san").list.len(), mate=mate, mater=mater).group_by(key).agg(
+        pl.struct(num=pl.col("mate").sum(), den=pl.len()).alias("checkmate"),
+        # Scholar's-mate style: the queen mates on f7/f2 within the first 8 moves.
+        pl.struct(num=(last.str.contains(r"^Q[a-h1-8]?x?f[27]#$") & (pl.col("plies") <= 15)).sum(), den=pl.len()).alias("scholars_mate"),
+        pl.struct(num=(pl.col("plies") / 2).sum(), den=pl.len()).alias("avg_moves"),
+        *[
+            pl.struct(num=(pl.col("mate") & (pl.col("mater") == p)).sum(), den=pl.col("mate").sum()).alias(f"mate_by_{p}")
+            for p in "QRBNPK"
+        ],
+    )
+    side_metrics = ["never_castled", "castled_long", "castle_move", "early_queen", "underpromotion"]
+    game_metrics = ["checkmate", "scholars_mate", "avg_moves", *[f"mate_by_{p}" for p in "QRBNPK"]]
+    long = pl.concat([
+        per_side.unpivot(side_metrics, index=key, variable_name="metric"),
+        per_game.unpivot(game_metrics, index=key, variable_name="metric"),
+    ], how="vertical_relaxed")
+    return (
+        long.with_columns(value=pl.concat_list(pl.col("value").struct.field("num").round(0).cast(pl.Int64), pl.col("value").struct.field("den").cast(pl.Int64)))
+        .collect()
+        .pivot("metric", index=key, values="value")
+        .sort(key)
+    )
+
+
 def write_json(df: pl.DataFrame, path: Path) -> None:
     path.write_text(json.dumps(df.to_dicts(), separators=(",", ":")))
     print(f"wrote {path} ({len(df):,} rows, {path.stat().st_size / 1024:.1f} KB)")
@@ -329,6 +393,7 @@ def main() -> None:
     )
     write_json(square_events(games), args.out / "square_events.json")
     write_json(game_endings(games), args.out / "game_endings.json")
+    write_json(habits(games), args.out / "habits.json")
 
     meta = games.select(
         games=pl.len(),
