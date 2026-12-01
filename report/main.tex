@@ -1,0 +1,217 @@
+% ChessViz: Data Visualization course project report (Aarhus University, 2026)
+% ---------------------------------------------------------------------------
+% Build: `latexmk` in this folder (XeLaTeX + biber, see latexmkrc). CI builds it on every push
+% (.github/workflows/report.yml) and uploads main.pdf as a workflow artifact.
+%
+% Page budget: max 6 pages of body. Cover, bibliography and appendices do not count.
+% Each section names its owner in a comment. \todo{...} prints in red, so nothing gets
+% forgotten; remove them all before hand-in (grep for "\todo").
+\documentclass{aureport}
+\addbibresource{references.bib}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\app}{\textsc{ChessViz}}
+
+\category{Data Visualization --- Course Project Report}
+\title{ChessViz: How Rating Shapes Blitz Chess on Lichess}
+% TODO: full names
+\author{Alessandro Amella \and Baran \and Gaby \and David}
+\affiliation{Department of Computer Science, Aarhus University}
+\date{\today}
+\logo{\includegraphics[width=3.4cm]{figures/auseal_white.png}}
+\coverimage{figures/cover.png}   % TODO: replace with a screenshot of the app or a chess photo
+
+\begin{document}
+\makecover
+
+% =====================================================================
+\section{Introduction and motivation}
+% Owner: Gaby. ~0.5 page.
+Lichess, the largest free chess server, publishes every rated game played on it, around
+\todo{N} million games a month. A club player or a coach could use them to answer everyday questions. Does the opening I play work at my rating? Do players at my level lose
+on time, resign, or get mated? Where on the board are games decided? But a single month is about 30\,GB of compressed move text, far too much to read directly.
+
+We built \app{}, an interactive web visualization of rated 3+0 blitz games played on
+Lichess in September 2026. It lets the user filter by rating, drill into an opening family, see
+where pieces move and are captured, and compare two groups of players side by side.
+\todo{one sentence on the target user and what they decide}
+
+% =====================================================================
+\section{Data and preprocessing}
+% Owner: Baran. ~0.75 page.
+\subsection{Source and sampling}
+The source is the Lichess open database dump of standard rated games for September 2026
+\parencite{lichessdb}. From it we drew a sample of 100{,}000 rated games with the 3+0 time
+control, spread over the whole month and stratified by rating in 100-Elo strata so that rare
+ratings (below 1000, above 2200) are still represented. \todo{exact sampling procedure and
+stratum sizes}
+
+We kept only games where the two players' ratings differ by at most 100 points. A game
+between a 500 and a 1500 player says little about either level, and a game is placed in a
+rating bracket by the \emph{average} rating of both players, so a large gap would make the
+bracket misleading. \todo{how many games the filter removed, effect on the sample}
+
+\subsection{Derived attributes}
+\begin{itemize}[nosep]
+  \item The \textbf{Elo bracket} is the average rating of both players, in 200-wide bins clipped to
+        600--2800, and coarser into 5 rating categories \todo{boundaries and source}.
+  \item The sample has no opening header, so each \textbf{opening} is named from its
+        moves with Lichess's own opening table \parencite{lichessopenings}, matched by position as
+        Lichess does. On games that do have the header this agrees on 98.6\% of exact names and
+        99.7\% of families.
+  \item ECO codes are grouped into 19 \textbf{opening families} in 4 groups
+        (after 1.e4 e5, after 1.e4 with other replies, after 1.d4, irregular openings).
+        \todo{why these ranges, source}
+  \item \textbf{Board events} (the destination square of every move, capture, check and mate)
+        are read from the move notation. Captured pieces are found by replaying each game.
+\end{itemize}
+
+\subsection{Data abstraction}
+\todo{table: attribute, type (categorical, ordinal, quantitative; Stevens), cardinality/range.
+Result (cat., 3), termination (cat., 4), Elo (quant.), Elo bracket (ord.), opening family (cat., 19),
+game length in moves (quant.), board square (2D ordinal grid, 64), piece (cat., 6).}
+
+% =====================================================================
+\section{Task abstraction}
+% Owner: Gaby. ~0.5 page.
+\todo{introduce the framework used (Munzner what/why/how, or Andrienko)}
+\begin{table}[h]
+  \small
+  \begin{tabularx}{\linewidth}{@{}l Y Y Y@{}}
+    \toprule
+    & \textbf{User's question (why)} & \textbf{Abstract task (what)} & \textbf{View (how)} \\
+    \midrule
+    T1 & \emph{``Does white's edge grow with rating?''} & Correlate result with an ordinal attribute & Results by Elo \\
+    T2 & \emph{``Which openings work at my level?''} & Compare and rank categories, filtered by bracket & Openings \\
+    T3 & \emph{``Where is the action in the Sicilian?''} & Identify spatial distribution & Board heatmap \\
+    T4 & \emph{``How and when do my games end?''} & Characterize distribution, cross-filtered & How games end \\
+    T5 & \emph{``How do 1200s and 2000s differ?''} & Compare two filtered subsets & Compare groups \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Related work}
+% Owner: David. ~0.5 page.
+\todo{Lichess opening explorer and Insights; chess.com Insights; other Lichess dataset analyses
+the Elo categories were taken from; earlier AU course projects (vis-au.github.io/student\_projects).
+What we borrow, and what none of them offers (comparison of two rating groups, endings
+cross-filtered by opening and length).}
+Our overall interaction follows the visual information-seeking mantra \parencite{shneiderman1996}.
+
+% =====================================================================
+\section{The solution}
+% Owner: Alessandro. ~1.5 pages.
+\app{} is a single-page web application with one tab per task. A summary panel above every tab
+shows what the sample is, next to a histogram of games by rating. Brushing a range on that
+histogram filters every view, following the overview-first principle.
+
+\subsection{Views}
+\paragraph{Results by Elo (T1).} \todo{stacked white/draw/black share per 200-Elo bracket,
+y-axis zoom, draw rate}
+\paragraph{Openings (T2).} \todo{forest plot of white's score per family with confidence
+intervals; popularity heatmap by rating category; opening names within a family}
+\paragraph{Board heatmap (T3).} \todo{8$\times$8 board, sequential color scale of destination
+squares, filter by opening family and by event (captures, checks, mates)}
+\paragraph{How games end (T4).} \todo{termination type, by rating and by game length,
+cross-filtered by opening; counts/share switch}
+\paragraph{Compare groups (T5).} \todo{two groups, each an Elo range and an opening family;
+results, openings, board, habits, piece survival side by side}
+
+\begin{figure}[htb]
+  \centering
+  \fbox{\parbox[c][5cm][c]{0.84\linewidth}{\centering \todo{screenshot}}}
+  \caption{\todo{caption: what it shows and which task it supports}}
+  \label{fig:overview}
+\end{figure}
+
+\subsection{Design decisions along the visualization pipeline}\label{sec:principles}
+% Rows for color/perception: Gaby. The rest: Alessandro.
+\begin{table}[h]
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}Y Y@{}}
+    \toprule
+    \textbf{Decision in our visualization} & \textbf{Principle (lecture) and reference} \\
+    \midrule
+    \sectionrow{2}{Data analysis --- raw data $\rightarrow$ prepared data}
+    Stratified sample, rating-gap filter, openings named from moves & \todo{L06} \\
+    \sectionrow{2}{Filtering --- prepared data $\rightarrow$ focus data}
+    Global rating brush; opening family pickers & Overview first, zoom and filter (L04) \parencite{shneiderman1996} \\
+    \sectionrow{2}{Mapping --- focus data $\rightarrow$ geometric data}
+    Win rate as position on a common scale, uncertainty as interval & \todo{expressiveness, effectiveness (L02)} \\
+    One white/draw/black color scale in every view & \todo{color (L03)} \\
+    \sectionrow{2}{Rendering --- geometric data $\rightarrow$ image}
+    \todo{} & \todo{} \\
+    \sectionrow{2}{Interaction --- feeding back into every stage}
+    Cross-filtering in How games end; click to select, click again to clear & Brushing and linking (L04) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Implementation}
+A Python pipeline (polars) turns the sample into small precomputed JSON aggregates. The
+front end (React, Vega-Lite \parencite{vegalite}) loads them on demand and is deployed as a static
+site, so no server is needed. \todo{only if space: sizes, what is computed in the browser}
+
+% =====================================================================
+\section{Example use case}
+% Owner: Baran. ~1 page. Real numbers and real screenshots from the app.
+\todo{one story, e.g. ``Is the Caro-Kann a beginner's opening?'': Openings tab at 1000--1200
+vs.\ 2000+, then Compare groups on the Caro-Kann, then How games end. What the user learns.}
+
+% =====================================================================
+\section{Limitations}
+% Owner: David. ~0.5 page.
+\todo{one month and one time control only; 100k-game sample; the rating-gap filter excludes
+mismatched games; ECO families are coarse; no evaluation with real users.}
+
+% =====================================================================
+\section{Group work and division of labour}
+% ~0.5 page. Everyone checks their own row.
+\begin{table}[h]
+  \small
+  \begin{tabularx}{\linewidth}{@{}L{2.6cm} Y@{}}
+    \toprule
+    \textbf{Member} & \textbf{Responsible for (and where it shows in this report)} \\
+    \midrule
+    Alessandro & Preprocessing pipeline and web application, all views (Section 5) \\
+    Baran      & Sampling, rating categories, ECO grouping, first view sketches (Sections 2, 6) \\
+    Gaby       & Color palette, rating-gap filter proposal, tasks (Sections 1, 3) \\
+    David      & Repository and deployment set-up, related work and limitations (Sections 4, 7) \\
+    Jointly    & Choice of dataset and questions, design reviews in weekly meetings, video \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\printbibliography[title=Bibliography]
+
+% =====================================================================
+%  APPENDICES (do not count towards the page limit)
+% =====================================================================
+\appendix
+
+\section{AI declaration}
+% Mandatory. Everyone confirms their own use before hand-in.
+Declared following the DAISY disclosure categories. Tool(s) used: Claude (Anthropic),
+\todo{others}.
+\begin{table}[h]
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}L{4.2cm} L{1.2cm} Y@{}}
+    \toprule
+    \textbf{Activity} & \textbf{Level} & \textbf{What the AI did} \\
+    \midrule
+    Ideation and brainstorming          & \todo{} & \\
+    Literature search and summarisation & \todo{} & \\
+    Coding assistance                   & high    & Wrote and refactored preprocessing and web code under our direction \\
+    Analytical support                  & \todo{} & \\
+    Writing and drafting                & \todo{} & First skeleton of this report \\
+    Figures and tables                  & \todo{} & \\
+    Language editing and proofreading   & \todo{} & \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Full-page screenshots}\label{app:screens}
+\todo{one per tab}
+
+\end{document}

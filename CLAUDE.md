@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-ChessViz is a group project for the Aarhus University Data Visualization course. It's an interactive visualization of Lichess rated games from September 2026. The deliverables are a report of at most 6 pages and a video of at most 5 minutes, due 2026-12-11. Course requirements are in `docs/project_specs.md` and `docs/tools_specs.md`. Grading weighs correctness of the visualization, design decisions argued from lecture principles, and real interactivity. The LaTeX report template is in `docs/course-material/report-template/` (build with `latexmk`, which runs xelatex + biber).
+ChessViz is a group project for the Aarhus University Data Visualization course. It's an interactive visualization of Lichess rated games from September 2026. The deliverables are a report of at most 6 pages and a video of at most 5 minutes, due 2026-12-11. Course requirements are in `docs/project_specs.md` and `docs/tools_specs.md`. Grading weighs correctness of the visualization, design decisions argued from lecture principles, and real interactivity. The report lives in `report/` (the course's LaTeX template; build with `latexmk` there, which runs xelatex + biber). `.github/workflows/report.yml` builds it on every push that touches `report/` and uploads `main.pdf` as a workflow artifact. Section owners are marked in comments in `report/main.tex`, and `\todo{}` prints in red.
 
 `chessviz_dashboard_prototype.html` is an early static mockup, kept only for reference.
 
