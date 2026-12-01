@@ -1,5 +1,5 @@
 import { useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
-import { Button, Group, Paper, Text } from '@mantine/core'
+import { Button, Group, Text } from '@mantine/core'
 import { useElementSize } from '@mantine/hooks'
 import { VegaEmbed } from 'react-vega'
 import type { Result, VisualizationSpec } from 'vega-embed'
@@ -95,6 +95,7 @@ function rangeLabel(range: Range) {
   return 'All ratings'
 }
 
+/** The histogram with its caption, without a panel around it: it sits inside the Summary panel. */
 export function EloBrush() {
   const rows = useData<Row[]>('results_by_elo.json')
   const { range, setRange } = useContext(EloContext)
@@ -134,7 +135,7 @@ export function EloBrush() {
   const pickedGames = picked.reduce((n, r) => n + r.games, 0)
 
   return (
-    <Paper p="md" mb="lg">
+    <div style={{ flex: 1, minWidth: 0 }}>
       <Group justify="space-between" align="baseline" mb={4}>
         <Text size="sm" fw={600}>
           {rangeLabel(range)}
@@ -163,7 +164,7 @@ export function EloBrush() {
         {/* A fixed pixel width (instead of 'container'), and none at all while unmeasured. */}
         {rows && width > 0 && <VegaEmbed key={resetKey} spec={fullSpec} onEmbed={onEmbed} options={EMBED_OPTIONS} />}
       </div>
-    </Paper>
+    </div>
   )
 }
 

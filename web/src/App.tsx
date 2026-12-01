@@ -1,12 +1,10 @@
-import { AppShell, Burger, Group, NavLink, Stack, Text, Title } from '@mantine/core'
+import { AppShell, Burger, Group, NavLink, Stack, Title } from '@mantine/core'
 import { useDisclosure, useHash } from '@mantine/hooks'
 import { tabs } from './tabs'
 import { PAGE, TEXT } from './lib/theme'
 import classes from './App.module.css'
-import { useData } from './lib/data'
-import { EloBrush, EloFilterProvider } from './lib/eloFilter'
-
-type Meta = { games: number; first_date: string; last_date: string; time_controls: string[] }
+import { EloFilterProvider } from './lib/eloFilter'
+import { Summary } from './lib/Summary'
 
 /** The site mark: a corner of a board, in the same colors as the favicon. */
 function Mark() {
@@ -19,7 +17,6 @@ export default function App() {
   const active = tabs.find((t) => `#${t.id}` === hash)?.id ?? tabs[0].id
   const activeTab = tabs.find((t) => t.id === active)!
   const ActiveTab = activeTab.component
-  const meta = useData<Meta>('meta.json')
   const [opened, { toggle, close }] = useDisclosure()
 
   return (
@@ -62,17 +59,11 @@ export default function App() {
               />
             ))}
           </Stack>
-          {meta && (
-            <Text size="xs" c="#a3a29f" mt="auto" lh={1.5}>
-              {meta.games.toLocaleString()} rated {meta.time_controls.join(', ')} games from Lichess, played{' '}
-              {meta.first_date} to {meta.last_date}.
-            </Text>
-          )}
         </AppShell.Navbar>
 
         <AppShell.Main>
-          {/* Above the tab, so the brush survives switching tabs and filters all of them. */}
-          {!activeTab.ownEloFilter && <EloBrush />}
+          {/* Above the tab, so the Elo brush survives switching tabs and filters all of them. */}
+          <Summary withEloFilter={!activeTab.ownEloFilter} />
           <ActiveTab key={active} />
         </AppShell.Main>
       </AppShell>
