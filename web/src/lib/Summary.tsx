@@ -4,10 +4,9 @@ import { EloBrush } from './eloFilter'
 
 type Meta = { games: number; first_date: string; last_date: string; time_controls: string[] }
 
-// Lichess writes dates as 2026.09.01. Shown with the month as a word, so nobody reads it as
-// month-first or day-first: 1 Sep 2026.
-const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-const formatDate = (d: string) => dateFormat.format(new Date(d.replaceAll('.', '-')))
+// Lichess writes dates as 2026.09.01. The sample covers one month, so only that is shown: Sept 2026.
+const monthFormat = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric' })
+const formatMonth = (d: string) => monthFormat.format(new Date(d.replaceAll('.', '-')))
 
 // "180+0" (seconds + increment, as in the PGN header) as players say it: "3+0".
 const formatTimeControl = (tc: string) => {
@@ -40,12 +39,18 @@ export function Summary({ withEloFilter }: { withEloFilter: boolean }) {
             Summary
           </Title>
           {meta && (
-            <SimpleGrid cols={2} spacing="xl" verticalSpacing="md">
-              <Stat value={meta.games.toLocaleString('en-GB')} label="Rated games, Lichess" />
-              <Stat value={formatDate(meta.first_date)} label="First game" />
-              <Stat value={meta.time_controls.map(formatTimeControl).join(', ')} label="Time control (blitz)" />
-              <Stat value={formatDate(meta.last_date)} label="Last game" />
-            </SimpleGrid>
+            <>
+              <SimpleGrid cols={2} spacing="xl">
+                <Stat value={meta.games.toLocaleString('en-GB')} label="Rated games" />
+                <Stat value={meta.time_controls.map(formatTimeControl).join(', ')} label="Time control (blitz)" />
+              </SimpleGrid>
+              <Text fz={22} fw={800} lh={1.1} mt={{ base: 'xs', md: 'lg' }}>
+                {formatMonth(meta.first_date)}
+              </Text>
+              <Text size="xs" c="dimmed" mt={2}>
+                Sampled from lichess.org
+              </Text>
+            </>
           )}
         </div>
         {withEloFilter && <EloBrush />}
