@@ -119,8 +119,10 @@ results, openings, board, habits, piece survival side by side}
 
 \begin{figure}[htb]
   \centering
-  \fbox{\parbox[c][5cm][c]{0.84\linewidth}{\centering \todo{screenshot}}}
-  \caption{\todo{caption: what it shows and which task it supports}}
+  \includegraphics[width=\linewidth]{figures/fig-overview.png}
+  \caption{The Results by Elo tab. The summary panel on top holds the rating histogram that
+    filters every view. Below it, the share of white wins, draws and black wins per rating range (T1).
+    Full-size views of every tab are in Appendix~\ref{app:screens}.}
   \label{fig:overview}
 \end{figure}
 
@@ -210,7 +212,50 @@ Declared following the DAISY disclosure categories. Tool(s) used: Claude (Anthro
   \end{tabularx}
 \end{table}
 
-\section{Full-page screenshots}\label{app:screens}
-\todo{one per tab}
+\section{Screenshots}\label{app:screens}
+% Captured from the built app at 1400 px width (default state of each tab).
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig-results.png}
+  \caption{Results by Elo (T1). The draw rate per 200-Elo bracket with 95\% confidence intervals, under the stacked result bars of Figure~\ref{fig:overview}.}
+  \label{fig:results}
+\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig-openings.png}
+  \caption{Openings (T2). Families ranked by white\textquotesingle s win rate with 95\% intervals against the average of all games, the result split per family, and popularity per rating range.}
+  \label{fig:openings}
+\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig-board.png}
+  \caption{Board heatmap (T3). Destination squares of all moves, on a square-root color scale. Opening, piece, side and event (moves, captures, checks, mates) can be picked above it.}
+  \label{fig:board}
+\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig-endings.png}
+  \caption{How games end (T4). Termination type by rating and by opening family, both clickable to filter the others, and by game length for the current selection.}
+  \label{fig:endings}
+\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig-compare-survival.png}
+  \caption{Compare groups (T5), piece survival. Each piece is filled up to how often it is still on the board at the end of the game. Group A is Elo 1400--1599, group B is 1800 and over.}
+  \label{fig:compare-survival}
+\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig-compare-board.png}
+  \caption{Compare groups (T5), board use. Each group\textquotesingle s share of moves per square, and their difference on a diverging scale (orange: more in group A, blue: more in group B).}
+  \label{fig:compare-board}
+\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig-compare-openings.png}
+  \caption{Compare groups (T5), opening choice. Share of each group\textquotesingle s games per opening family, sorted from the families group B prefers to those group A prefers.}
+  \label{fig:compare-openings}
+\end{figure}
+
 
 \end{document}
