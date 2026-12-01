@@ -13,7 +13,7 @@
 \newcommand{\app}{\textsc{ChessViz}}
 
 \category{Data Visualization --- Course Project Report}
-\title{\todo{title}}
+\title{[TODO: title]}   % plain text: a \todo (red) here turns the rest of the cover black
 \author{Alessandro Amella \and Gaby Fionna \and Baran Göçebe \and Dawid Maciejewski}
 \affiliation{Department of Computer Science, Aarhus University}
 \date{\today}
@@ -119,10 +119,9 @@ results, openings, board, habits, piece survival side by side}
 
 \begin{figure}[htb]
   \centering
-  \includegraphics[width=\linewidth]{figures/fig-overview.png}
-  \caption{The Results by Elo tab. The summary panel on top holds the rating histogram that
-    filters every view. Below it, the share of white wins, draws and black wins per rating range (T1).
-    Full-size views of every tab are in Appendix~\ref{app:screens}.}
+  \includegraphics[width=\linewidth]{figures/fig-results.png}
+  \caption{Results by Elo (T1). Share of white wins, draws and black wins per rating range,
+    after the global rating filter. The other views are in Appendix~\ref{app:screens}.}
   \label{fig:overview}
 \end{figure}
 
@@ -168,21 +167,8 @@ mismatched games; ECO families are coarse; no evaluation with real users.}
 
 % =====================================================================
 \section{Group work and division of labour}
-% ~0.5 page. Everyone checks their own row.
-\begin{table}[h]
-  \small
-  \begin{tabularx}{\linewidth}{@{}L{2.6cm} Y@{}}
-    \toprule
-    \textbf{Member} & \textbf{Responsible for (and where it shows in this report)} \\
-    \midrule
-    Alessandro & Preprocessing pipeline and web application, all views (Section 5) \\
-    Baran      & Sampling, rating categories, ECO grouping, first view sketches (Sections 2, 6) \\
-    Gaby       & Color palette, rating-gap filter proposal, tasks (Sections 1, 3) \\
-    Dawid      & Repository and deployment set-up, related work and limitations (Sections 4, 7) \\
-    Jointly    & Choice of dataset and questions, design reviews in weekly meetings, video \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
+% ~0.5 page. Everyone writes their own part.
+\todo{who was responsible for what, and what was done jointly}
 
 \printbibliography[title=Bibliography]
 
@@ -213,49 +199,54 @@ Declared following the DAISY disclosure categories. Tool(s) used: Claude (Anthro
 \end{table}
 
 \section{Screenshots}\label{app:screens}
-% Captured from the built app at 1400 px width (default state of each tab).
+% Regenerate with report/screenshots.py (default state of each tab).
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{figures/fig-results.png}
-  \caption{Results by Elo (T1). The draw rate per 200-Elo bracket with 95\% confidence intervals, under the stacked result bars of Figure~\ref{fig:overview}.}
-  \label{fig:results}
+  \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-draws.png}
+  \caption{Results by Elo (T1). Draw rate per 200-Elo bracket with 95\% confidence intervals.}
+  \label{fig:draws}
 \end{figure}
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{figures/fig-openings.png}
-  \caption{Openings (T2). Families ranked by white\textquotesingle s win rate with 95\% intervals against the average of all games, the result split per family, and popularity per rating range.}
+  \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-openings.png}
+  \caption{Openings (T2). Families ranked by white\textquotesingle s win rate, each bar the 95\% interval, against the average of all games (dashed).}
   \label{fig:openings}
 \end{figure}
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{figures/fig-board.png}
-  \caption{Board heatmap (T3). Destination squares of all moves, on a square-root color scale. Opening, piece, side and event (moves, captures, checks, mates) can be picked above it.}
+  \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-popularity.png}
+  \caption{Openings (T2). Share of each rating range\textquotesingle s games played with each family.}
+  \label{fig:popularity}
+\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-board.png}
+  \caption{Board heatmap (T3). Destination squares of all moves on a square-root color scale.}
   \label{fig:board}
 \end{figure}
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{figures/fig-endings.png}
+  \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-endings.png}
   \caption{How games end (T4). Termination type by rating and by opening family, both clickable to filter the others, and by game length for the current selection.}
   \label{fig:endings}
 \end{figure}
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{figures/fig-compare-survival.png}
-  \caption{Compare groups (T5), piece survival. Each piece is filled up to how often it is still on the board at the end of the game. Group A is Elo 1400--1599, group B is 1800 and over.}
+  \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-compare-survival.png}
+  \caption{Compare groups (T5). Each piece is filled up to how often it is still on the board when the game ends (group A, Elo 1400--1599).}
   \label{fig:compare-survival}
 \end{figure}
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{figures/fig-compare-board.png}
-  \caption{Compare groups (T5), board use. Each group\textquotesingle s share of moves per square, and their difference on a diverging scale (orange: more in group A, blue: more in group B).}
+  \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-compare-board.png}
+  \caption{Compare groups (T5). Each group\textquotesingle s share of moves per square, and their difference (orange: more in group A, blue: more in group B).}
   \label{fig:compare-board}
 \end{figure}
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{figures/fig-compare-openings.png}
-  \caption{Compare groups (T5), opening choice. Share of each group\textquotesingle s games per opening family, sorted from the families group B prefers to those group A prefers.}
+  \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-compare-openings.png}
+  \caption{Compare groups (T5). Share of each group\textquotesingle s games per opening family.}
   \label{fig:compare-openings}
 \end{figure}
-
 
 \end{document}
