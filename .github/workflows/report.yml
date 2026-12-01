@@ -21,11 +21,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: xu-cheng/latex-action@v3
+      # Installs only the packages in report/texlive-packages.txt and caches them,
+      # instead of pulling the full TeX Live image on every run.
+      - uses: TeX-Live/setup-texlive-action@v3
         with:
-          root_file: main.tex
-          working_directory: report
-          latexmk_use_xelatex: true
+          package-file: report/texlive-packages.txt
+      - name: Build main.pdf
+        working-directory: report
+        run: latexmk main.tex
       - uses: actions/upload-artifact@v4
         with:
           name: report

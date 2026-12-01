@@ -1,0 +1,31 @@
+# TeX Live packages CI installs for the report (.github/workflows/report.yml).
+# If a build fails with "File `foo.sty' not found", add the package that ships foo.sty
+# (look it up with `tlmgr search --global --file foo.sty`, or on https://ctan.org).
+scheme-basic
+
+# engine and tools
+xetex
+latexmk
+biber
+
+# fonts
+fontspec
+libertinus-fonts
+lm
+
+# used by aureport.cls
+biblatex
+biblatex-apa
+booktabs
+caption
+colortbl
+enumitem
+etoolbox
+fancyhdr
+geometry
+hyperref
+microtype
+pgf
+titlesec
+tools
+xcolor
