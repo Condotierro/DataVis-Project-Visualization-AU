@@ -1,5 +1,6 @@
-# Builds the LaTeX report (report/main.tex) on every push that touches report/,
-# and uploads main.pdf as a workflow artifact (Actions -> run -> Artifacts).
+# Builds the LaTeX report (report/main.tex) on every push that touches report/ and uploads
+# main.pdf as a workflow artifact. On main it also replaces the rolling "report-latest"
+# release, so the newest PDF is always at .../releases/tag/report-latest.
 name: Build report
 
 on:
@@ -11,6 +12,9 @@ on:
     paths:
       - 'report/**'
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -26,3 +30,14 @@ jobs:
         with:
           name: report
           path: report/main.pdf
+      - name: Publish to the report-latest release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp report/main.pdf chessviz-report.pdf
+          gh release delete report-latest --cleanup-tag --yes || true
+          gh release create report-latest chessviz-report.pdf \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "Report (latest draft)" \
+            --notes "Built from $GITHUB_SHA on $(date -u +'%Y-%m-%d %H:%M UTC')."
