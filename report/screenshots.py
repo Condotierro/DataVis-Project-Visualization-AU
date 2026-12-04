@@ -36,13 +36,17 @@ def below(pg, card, anchor_text):
     return {'x': c['x'] + 16, 'y': top, 'width': c['width'] - 32, 'height': c['y'] + c['height'] - top - 16}
 
 
-def shot(pg, name, el=None, clip=None):
+def shot(pg, name, el=None, clip=None, chop=(0, 0)):
+    """chop: (top, bottom) device pixels to cut off after trimming, e.g. a note line or a hover readout."""
     path = f'{OUT}/{name}.png'
     if el is not None:
         el.screenshot(path=path)
     else:
         pg.screenshot(path=path, clip=clip, full_page=True)
+    top, bottom = chop
     subprocess.run(['magick', path, '-fuzz', '2%', '-trim', '+repage',
+                    '-gravity', 'north', '-chop', f'0x{top}', '-gravity', 'south', '-chop', f'0x{bottom}',
+                    '-gravity', 'northwest', '-fuzz', '2%', '-trim', '+repage',
                     '-bordercolor', 'white', '-border', '6', path], check=True)
     print(name)
 
@@ -101,5 +105,8 @@ with sync_playwright() as p:
 
     go(pg, 'compare')
     shot(pg, 'fig-story-habits', panel(pg, 'Small habits read straight').locator('.vega-embed').first)
+    # Cut the note above the boards (per-opening data is moves only) and the hover readout below.
+    shot(pg, 'fig-story-board', clip=below(pg, panel(pg, 'Where do they play?'), 'black'), chop=(60, 80))
+    shot(pg, 'fig-story-survival', clip=below(pg, panel(pg, 'Which pieces survive?'), 'Side by side'))
 
     b.close()
