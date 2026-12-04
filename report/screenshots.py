@@ -3,6 +3,7 @@
 # Run `npm run build && npm run preview -- --port 4173` in web/ first, then from the repo root:
 #   python3 report/screenshots.py report/figures
 # Needs Playwright (pip install playwright && playwright install chromium) and ImageMagick (magick).
+import json
 import subprocess
 import sys
 
@@ -11,6 +12,11 @@ from playwright.sync_api import sync_playwright
 OUT = sys.argv[1]
 URL = 'http://localhost:4173/#'
 HIDE = '.vega-embed details, .vega-actions { display: none !important; }'
+# Compare groups for the example use case: the Caro-Kann at Elo 1000-1399 against 1800-2199.
+STORY_GROUPS = {
+    'a': {'elo': [1000, 1200], 'opening': 'Caro-Kann Defense'},
+    'b': {'elo': [1800, 2000], 'opening': 'Caro-Kann Defense'},
+}
 
 
 def panel(pg, text):
@@ -74,5 +80,26 @@ with sync_playwright() as p:
     shot(pg, 'fig-compare-survival', clip=below(pg, panel(pg, 'Which pieces survive?'), 'Side by side'))
     shot(pg, 'fig-compare-board', clip=below(pg, panel(pg, 'Where do they play?'), 'black'))
     shot(pg, 'fig-compare-openings', panel(pg, 'Which openings do they choose?').locator('.vega-embed').first)
+
+    # Example use case (Caro-Kann story): a fresh page, with the compare groups preset in localStorage.
+    pg = b.new_page(viewport={'width': 1400, 'height': 900}, device_scale_factor=2)
+    pg.add_init_script("localStorage.setItem('chessviz-compare-groups', JSON.stringify(%s))" % json.dumps(STORY_GROUPS))
+
+    go(pg, 'openings')
+    hist = pg.locator('.vega-embed').first  # brush the second Elo range (1000-1399) of the histogram
+    hist.scroll_into_view_if_needed()
+    h = hist.bounding_box()
+    y = h['y'] + h['height'] / 2
+    pg.mouse.move(h['x'] + h['width'] * 0.27, y)
+    pg.mouse.down()
+    pg.mouse.move(h['x'] + h['width'] * 0.37, y, steps=10)
+    pg.mouse.up()
+    pg.get_by_text('Black', exact=True).first.click()
+    pg.get_by_text('After e4 other replies', exact=True).first.click()
+    pg.wait_for_timeout(1500)
+    shot(pg, 'fig-story-openings', pg.locator('.vega-embed').nth(1))
+
+    go(pg, 'compare')
+    shot(pg, 'fig-story-habits', panel(pg, 'Small habits read straight').locator('.vega-embed').first)
 
     b.close()
