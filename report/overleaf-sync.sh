@@ -33,10 +33,12 @@ fi
 
 git -C "$root" fetch -q origin
 if git -C "$root" ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
-  # report/ changes pushed to main after the last sync are not on Overleaf: syncing now would revert them.
-  missed=$(git -C "$root" log --oneline "origin/$BRANCH..origin/main" -- report/)
+  # Changes to Overleaf's files pushed to main after the last sync are not on Overleaf: syncing now would
+  # revert them. (Files only in git, like this script, don't count.)
+  mapfile -t files < <(unzip -Z1 "$tmp/project.zip" | grep -v '/$' | sed 's|^|report/|')
+  missed=$(git -C "$root" log --oneline "origin/$BRANCH..origin/main" -- "${files[@]}")
   if [ -n "$missed" ] && [ "${FORCE:-}" != 1 ]; then
-    echo "main has report/ changes that are not on Overleaf yet; upload them there first (or FORCE=1):"
+    echo "$(date '+%F %T') main changed files that are on Overleaf; copy the changes there first (or FORCE=1):"
     echo "$missed"
     exit 1
   fi
