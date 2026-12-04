@@ -26,7 +26,9 @@ curl -fsS -b "$jar" -c "$jar" -o /dev/null -H 'Content-Type: application/json' -
 curl -fsS -b "$jar" -o "$tmp/project.zip" "$SITE/project/$PROJECT/download/zip"
 
 # With OVERLEAF_SYNC_STATE set (the cron job), stop quietly when the content is the same as last run.
-hash=$(unzip -p "$tmp/project.zip" | sha256sum | cut -d' ' -f1)
+# (Overleaf shuffles the entry order in the zip, so hash the files in sorted order.)
+mkdir "$tmp/now" && unzip -q "$tmp/project.zip" -d "$tmp/now"
+hash=$(cd "$tmp/now" && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
 if [ -n "${OVERLEAF_SYNC_STATE:-}" ] && [ "$(cat "$OVERLEAF_SYNC_STATE" 2>/dev/null)" = "$hash" ]; then
   exit 0
 fi
