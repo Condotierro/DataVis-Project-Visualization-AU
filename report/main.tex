@@ -89,7 +89,37 @@
 % pieces in a divergent visualization" \parencite{vandijk2022} (our piece-survival board; her data
 % came from Oliver Brennan's analysis of 2.2 million games, posted on Quora); earlier AU course projects. What none of them offers:
 % two rating groups side by side, endings cross-filtered by opening and length.
-\todo{related work}
+\paragraph{Chess platforms.} 
+The Lichess opening explorer, a tool already used by many players, \textcite{lichessexplorer} shows, for the current position, how often next
+moves are to be played and their white/draw/black split, filtered by time control and rating range; like
+\app{}, it places a game by the players' average rating. Lichess Chess Insights
+\textcite{lichessinsights}, chess.com Insights \textcite{chesscominsights} and OpeningTree
+\textcite{openingtree} chart results and openings, but only for one player's own games. So these
+tools answer one position or one player at a time. None aggregates a population by opening family,
+or shows where on the board and how games are decided.
+
+\paragraph{Visualization research.} Chess visualization papers in vast majority focus on explainining singular games.
+\textcite{lu2014} for example combines a score chart, an evolution graph of alternative moves and a board, meanwhile
+\textcite{hinterreiter2021} projects the positions of many games into 2D and draw each game as a
+path, which visualizes how games diverge, but not how these outcomes depend on ratings. Papers on human play
+across skill levels, such as Maia \parencite{mcilroyyoung2020}, uses the same Lichess dumps and
+rating bins, but tends to model the moves rather than visualizing them.
+
+\paragraph{Analyses of the Lichess database.} Lichess users have published analyses we learned
+from: opening scores across rating ranges \textcite{jk182scores,solonratings}, heatmaps of where
+pieces are captured \textcite{desfirsit2021} or stand in a given opening \textcite{jk182heatmaps},
+and a warning that raw opening statistics overstate the differences between openings
+\textcite{d2d4c2c4wrong}, which together with the rating-gap problem motivated our 100-point
+filter. Each is a set of static charts answering one question. None of the earlier AU course
+projects \textcite{auprojects} used chess data; the nearest is a 2020 tool for soccer player
+statistics.
+
+\paragraph{What \app{} adds.} We borrow the white,draw and black encoding and rating filter of the
+opening explorer and the board heatmap of the community analyses. What we found in none of them is
+(i)~a side-by-side comparison of two rating groups on results, openings, board use and piece
+survival, and (ii)~game endings cross-filtered by rating, opening family and game length, all on one
+consistently sampled set of games. Our overall interaction follows the visual
+information-seeking mantra \textcite{shneiderman1996}.
 
 % =====================================================================
 \section{The solution}
