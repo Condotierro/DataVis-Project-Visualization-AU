@@ -25,6 +25,12 @@ curl -fsS -b "$jar" -c "$jar" -o /dev/null -H 'Content-Type: application/json' -
   --data "$(printf '{"email":"%s","password":"%s","_csrf":"%s"}' "$EMAIL" "$OVERLEAF_PASSWORD" "$token")"
 curl -fsS -b "$jar" -o "$tmp/project.zip" "$SITE/project/$PROJECT/download/zip"
 
+# With OVERLEAF_SYNC_STATE set (the cron job), stop quietly when the content is the same as last run.
+hash=$(unzip -p "$tmp/project.zip" | sha256sum | cut -d' ' -f1)
+if [ -n "${OVERLEAF_SYNC_STATE:-}" ] && [ "$(cat "$OVERLEAF_SYNC_STATE" 2>/dev/null)" = "$hash" ]; then
+  exit 0
+fi
+
 git -C "$root" fetch -q origin
 if git -C "$root" ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
   # report/ changes pushed to main after the last sync are not on Overleaf: syncing now would revert them.
@@ -44,9 +50,10 @@ cd "$tmp/wt"
 git add -A report
 if git diff --cached --quiet; then
   echo "Nothing changed on Overleaf since the last sync."
-  exit 0
+else
+  git commit -q -m "docs(report): sync from Overleaf ($(date '+%Y-%m-%d %H:%M'))"
+  git push -q origin "$BRANCH"
+  echo "$(date '+%F %T') pushed to $BRANCH:"
+  git show --stat --format='%h %s' HEAD | head -20
 fi
-git commit -q -m "docs(report): sync from Overleaf ($(date '+%Y-%m-%d %H:%M'))"
-git push -q origin "$BRANCH"
-echo "Pushed to $BRANCH:"
-git show --stat --format='%h %s' HEAD | head -20
+[ -z "${OVERLEAF_SYNC_STATE:-}" ] || echo "$hash" > "$OVERLEAF_SYNC_STATE"
