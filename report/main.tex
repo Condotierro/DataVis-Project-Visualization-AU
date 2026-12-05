@@ -1,4 +1,5 @@
 % ChessViz: Data Visualization course project report (Aarhus University, 2026)
+
 % ---------------------------------------------------------------------------
 % Build: `latexmk` in this folder (XeLaTeX + biber, see latexmkrc). CI builds it on every push
 % (.github/workflows/report.yml) and uploads main.pdf as a workflow artifact.
@@ -15,7 +16,7 @@
 \newcommand{\app}{\textsc{ChessViz}}
 
 \category{Data Visualization --- Course Project Report}
-\title{[TODO: title]}   % plain text: a \todo (red) here turns the rest of the cover black
+\title{Chess Visualization}   
 \author{Alessandro Amella \and Gaby Fionna \and Baran Göçebe \and Dawid Maciejewski}
 \affiliation{Department of Computer Science, Aarhus University}
 \date{\today}
@@ -38,11 +39,26 @@
 
 % =====================================================================
 \section{Requirements elicitation}
-% Optional section (not in the guideline list, but often where the work was).
-% Notes, use or drop: the group calls (18/10, 3/11, 29/11); the lecturer's feedback on 23/11
-% ("a bit boring": compare lower and higher ratings) that led to the Compare groups tab.
-% Drop the section if it is not used.
-\todo{optional: how we got to the questions and tasks, or drop this section}
+
+Our requirements were primarily sourced from the group itself. Baran played a crucial role as an active Lichess players, and thus served as an expert to determine useful requirements that this visualization should consist of. To be more informed of the data, the rest of the team refreshed their knowledge of chess in order to be better aquatinted with relevant aspects of the game and produce a more effective visualization.
+\paragraph{Initial Exploration}
+The starting point was a mock-up of a dashboard, and a list of questions a club player could ask of the Lichess data. A few observation were made fairly quickly that were important to consider such as :
+\begin{itemize}
+    \item Strong players resigning much earlier than novice ones, resulting in many more checkmates in lower rating brackets.
+    \item Some openings are very rarely played at low ratings (such as Caro-Kann)
+    \item White's advantage tends to grow with rating.
+\end{itemize}
+
+These hypotheses thus later became tasks in Section~\ref{tasks}, becoming T1, T2 and T4.
+
+\paragraph{Data requirements elicitation}
+Two decisions were taken based off of specifically looking at the data. ECO ranges were defined for 19 opening families, to address the issue of ECO codes not mapping one-to-one to opening names (as for example not every B code being a Sicilian). The second was the resampling of games to remove the instances were a rating gap between the players was more than 100 points, to remove the games which were not representative of the trends in balanced rating games.
+
+\paragraph{Prototyping methodology}
+Instead of fixing a design up front, we built each task idea as a tab and decided whether it answered a given question. Tabs  for the rating gap, time forfeits, and per-opening score-by-rating chart were abandoned this way, and opening ranking was moved from a scatter plot to a forest plot with confidence intervals to ensure small families would not look more decisive.
+
+\paragraph{Feedback}
+When we have presented the project on 23rd of November, we received comprehensive feedback on the visualization, and took into account that it's state was underwhelming due to simplicity of the visualization. This led us to inclusion to of compare groups tab (task T5).
 
 % =====================================================================
 \section{The visualization problem: data and task abstraction}
@@ -63,9 +79,10 @@
 \todo{data: source, sampling, derived attributes, attribute types}
 
 \subsection{Tasks}
+\label{tasks}
 % Owner: Gaby. T1--T5 are referenced in Sections 5 and 6: keep the numbering or update both.
 \todo{introduce the task framework}
-\begin{table}[h]
+\begin{table}[!h]
   \small
   \begin{tabularx}{\linewidth}{@{}l Y Y Y@{}}
     \toprule
@@ -80,6 +97,7 @@
   \end{tabularx}
 \end{table}
 
+\newpage
 % =====================================================================
 \section{Related work}
 % Owner: Dawid. ~0.5 page. Existing solutions and the idioms you borrow, with references from
@@ -110,9 +128,7 @@ from: opening scores across rating ranges \textcite{jk182scores,solonratings}, h
 pieces are captured \textcite{desfirsit2021} or stand in a given opening \textcite{jk182heatmaps},
 and a warning that raw opening statistics overstate the differences between openings
 \textcite{d2d4c2c4wrong}, which together with the rating-gap problem motivated our 100-point
-filter. Each is a set of static charts answering one question. None of the earlier AU course
-projects \textcite{auprojects} used chess data; the nearest is a 2020 tool for soccer player
-statistics.
+filter. Each is a set of static charts answering one question. 
 
 \paragraph{What \app{} adds.} We borrow the white,draw and black encoding and rating filter of the
 opening explorer and the board heatmap of the community analyses. What we found in none of them is
@@ -120,6 +136,7 @@ opening explorer and the board heatmap of the community analyses. What we found 
 survival, and (ii)~game endings cross-filtered by rating, opening family and game length, all on one
 consistently sampled set of games. Our overall interaction follows the visual
 information-seeking mantra \textcite{shneiderman1996}.
+
 
 % =====================================================================
 \section{The solution}
