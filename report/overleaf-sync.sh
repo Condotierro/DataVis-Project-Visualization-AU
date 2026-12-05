@@ -25,12 +25,22 @@ curl -fsS -b "$jar" -c "$jar" -o /dev/null -H 'Content-Type: application/json' -
   --data "$(printf '{"email":"%s","password":"%s","_csrf":"%s"}' "$EMAIL" "$OVERLEAF_PASSWORD" "$token")"
 curl -fsS -b "$jar" -o "$tmp/project.zip" "$SITE/project/$PROJECT/download/zip"
 
+# With OVERLEAF_SYNC_STATE set (the cron job), stop quietly when the content is the same as last run.
+# (Overleaf shuffles the entry order in the zip, so hash the files in sorted order.)
+mkdir "$tmp/now" && unzip -q "$tmp/project.zip" -d "$tmp/now"
+hash=$(cd "$tmp/now" && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+if [ -n "${OVERLEAF_SYNC_STATE:-}" ] && [ "$(cat "$OVERLEAF_SYNC_STATE" 2>/dev/null)" = "$hash" ]; then
+  exit 0
+fi
+
 git -C "$root" fetch -q origin
 if git -C "$root" ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
-  # report/ changes pushed to main after the last sync are not on Overleaf: syncing now would revert them.
-  missed=$(git -C "$root" log --oneline "origin/$BRANCH..origin/main" -- report/)
+  # Changes to Overleaf's files pushed to main after the last sync are not on Overleaf: syncing now would
+  # revert them. (Files only in git, like this script, don't count.)
+  mapfile -t files < <(unzip -Z1 "$tmp/project.zip" | grep -v '/$' | sed 's|^|report/|')
+  missed=$(git -C "$root" log --oneline "origin/$BRANCH..origin/main" -- "${files[@]}")
   if [ -n "$missed" ] && [ "${FORCE:-}" != 1 ]; then
-    echo "main has report/ changes that are not on Overleaf yet; upload them there first (or FORCE=1):"
+    echo "$(date '+%F %T') main changed files that are on Overleaf; copy the changes there first (or FORCE=1):"
     echo "$missed"
     exit 1
   fi
@@ -44,9 +54,10 @@ cd "$tmp/wt"
 git add -A report
 if git diff --cached --quiet; then
   echo "Nothing changed on Overleaf since the last sync."
-  exit 0
+else
+  git commit -q -m "docs(report): sync from Overleaf ($(date '+%Y-%m-%d %H:%M'))"
+  git push -q origin "$BRANCH"
+  echo "$(date '+%F %T') pushed to $BRANCH:"
+  git show --stat --format='%h %s' HEAD | head -20
 fi
-git commit -q -m "docs(report): sync from Overleaf ($(date '+%Y-%m-%d %H:%M'))"
-git push -q origin "$BRANCH"
-echo "Pushed to $BRANCH:"
-git show --stat --format='%h %s' HEAD | head -20
+[ -z "${OVERLEAF_SYNC_STATE:-}" ] || echo "$hash" > "$OVERLEAF_SYNC_STATE"
