@@ -95,36 +95,16 @@ tasks \parencite{andrienko2006}.
     & \textbf{User's question (why)} & \textbf{Abstract task (what)} & \textbf{View (how)} \\
     \midrule
     T1 & \emph{``Does white's edge grow with rating?''} & Correlate result with an ordinal attribute & Results by Elo \\
-    T2 & \emph{``Which openings work at my level?''} & Compare and rank categories, filtered by rating & Openings \\
-    T3 & \emph{``Where is the action in the Sicilian?''} & Identify spatial distribution & Board heatmap \\
-    T4 & \emph{``How and when do my games end?''} & Characterize distribution, cross-filtered & How games end \\
-    T5 & \emph{``How do lower- and higher-rated players differ?''} & Compare two filtered subsets & Compare groups \\
+    T2 & \emph{``Which openings work best at my level?''} & Compare and rank categories, filtered by rating & Openings \\
+    T3 & \emph{``Where on the board is the most activity in a given setup?''} & Identify spatial distribution & Board heatmap \\
+    T4 & \emph{``How and when do games end?''} & Characterize distribution, cross-filtered & How games end \\
+    T5 & \emph{``How do lower- and higher-rated players differ?''} & Compare two filtered subsets on results, board use, piece survival and habits & Compare groups \\
     \bottomrule
   \end{tabularx}
   \caption{The five tasks, from the user's question to the view that answers it.}
   \label{tab:tasks}
 \end{table}
 
-We went from one column to the next in two steps. To get the abstract task, we replaced each chess
-word in the question by the attribute behind it and its type, and the verb by a generic action.
-To get the view, we looked for the idiom that shows those attribute types and makes that action
-easy to do by eye.
-\begin{itemize}
-  \item \textbf{T1.} ``White's edge'' is the result (categorical, three values) and ``rating'' is
-    the rating range (ordinal), so the question asks how one attribute changes along the other.
-    Shares of a whole over ordered categories give a 100\% stacked bar per range.
-  \item \textbf{T2.} ``Which openings work'' means ordering 19 categories by a win rate, and ``at
-    my level'' is a filter on rating. Ranking needs positions on one common axis. Some families
-    have few games, so each one is drawn as an interval and not as a single point.
-  \item \textbf{T3.} ``Where'' asks for a count per square, and the 64 squares already have a
-    position that every player knows. We kept the board as the layout and put the count on color.
-  \item \textbf{T4.} ``How'' is the termination type (categorical) and ``when'' is the game length
-    (quantitative). ``My games'' means a rating range and an opening, so the distribution has to
-    be filtered by both: one bar chart per attribute, linked.
-  \item \textbf{T5.} The question names two sets of games and no single measure. The view
-    therefore repeats several measures for two groups that the user defines, side by side and in
-    the same colors, and shows the difference where the two are hard to tell apart by eye.
-\end{itemize}
 
 \newpage
 % =====================================================================
