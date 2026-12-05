@@ -40,9 +40,9 @@
 % =====================================================================
 \section{Requirements elicitation}
 
-Our requirements were primarily sourced from the group itself. Baran played a crucial role as an active Lichess players, and thus served as an expert to determine useful requirements that this visualization should consist of. To be more informed of the data, the rest of the team refreshed their knowledge of chess in order to be better aquatinted with relevant aspects of the game and produce a more effective visualization.
+Our requirements were primarily sourced from the group itself. Baran played a crucial role as an active Lichess player, and thus served as an expert to determine useful requirements that this visualization should consist of. To be more informed of the data, the rest of the team refreshed their knowledge of chess in order to be better acquainted with relevant aspects of the game and produce a more effective visualization.
 \paragraph{Initial Exploration}
-The starting point was a mock-up of a dashboard, and a list of questions a club player could ask of the Lichess data. A few observation were made fairly quickly that were important to consider such as :
+The starting point was a mock-up of a dashboard, and a list of questions a club player could ask of the Lichess data. A few observations were made fairly quickly that were important to consider, such as:
 \begin{itemize}
     \item Strong players resigning much earlier than novice ones, resulting in many more checkmates in lower rating brackets.
     \item Some openings are very rarely played at low ratings (such as Caro-Kann)
@@ -52,13 +52,13 @@ The starting point was a mock-up of a dashboard, and a list of questions a club 
 These hypotheses thus later became tasks in Section~\ref{tasks}, becoming T1, T2 and T4.
 
 \paragraph{Data requirements elicitation}
-Two decisions were taken based off of specifically looking at the data. ECO ranges were defined for 19 opening families, to address the issue of ECO codes not mapping one-to-one to opening names (as for example not every B code being a Sicilian). The second was the resampling of games to remove the instances were a rating gap between the players was more than 100 points, to remove the games which were not representative of the trends in balanced rating games.
+Two decisions were taken based on looking specifically at the data. ECO ranges were defined for 19 opening families, to address the issue of ECO codes not mapping one-to-one to opening names (as for example not every B code being a Sicilian). The second was the resampling of games to remove the instances where the rating gap between the players was more than 100 points, to remove the games which were not representative of the trends in balanced rating games.
 
 \paragraph{Prototyping methodology}
-Instead of fixing a design up front, we built each task idea as a tab and decided whether it answered a given question. Tabs  for the rating gap, time forfeits, and per-opening score-by-rating chart were abandoned this way, and opening ranking was moved from a scatter plot to a forest plot with confidence intervals to ensure small families would not look more decisive.
+Instead of fixing a design up front, we built each task idea as a tab and decided whether it answered a given question. Tabs for the rating gap, time forfeits, and per-opening score-by-rating chart were abandoned this way, and opening ranking was moved from a scatter plot to a forest plot with confidence intervals to ensure small families would not look more decisive.
 
 \paragraph{Feedback}
-When we have presented the project on 23rd of November, we received comprehensive feedback on the visualization, and took into account that it's state was underwhelming due to simplicity of the visualization. This led us to inclusion to of compare groups tab (task T5).
+When we presented the project on 23 November, we received comprehensive feedback on the visualization, and took into account that its state was underwhelming due to the simplicity of the visualization. This led us to include the Compare groups tab (task T5).
 
 % =====================================================================
 \section{The visualization problem: data and task abstraction}
@@ -81,7 +81,13 @@ When we have presented the project on 23rd of November, we received comprehensiv
 \subsection{Tasks}
 \label{tasks}
 % Owner: Gaby. T1--T5 are referenced in Sections 5 and 6: keep the numbering or update both.
-\todo{introduce the task framework}
+A task is the level between the user's goal and the interaction that serves it (L05).\footnote{L01--L07 refer to the lectures of the Data
+Visualization course at Aarhus University, autumn 2026, in order.} We
+therefore state each task three times in Table~\ref{tab:tasks}: as the user's question, as an
+abstract task, and as the view that supports it. All five are about sets of games, such as a
+rating range or an opening family, and none is about a single game, so \app{} shows only
+aggregates and has no game viewer. The task framework from the lecture (L05) calls these synoptic
+tasks \parencite{andrienko2006}.
 \begin{table}[!h]
   \small
   \begin{tabularx}{\linewidth}{@{}l Y Y Y@{}}
@@ -92,10 +98,33 @@ When we have presented the project on 23rd of November, we received comprehensiv
     T2 & \emph{``Which openings work at my level?''} & Compare and rank categories, filtered by rating & Openings \\
     T3 & \emph{``Where is the action in the Sicilian?''} & Identify spatial distribution & Board heatmap \\
     T4 & \emph{``How and when do my games end?''} & Characterize distribution, cross-filtered & How games end \\
-    T5 & \emph{``How do 1200s and 2000s differ?''} & Compare two filtered subsets & Compare groups \\
+    T5 & \emph{``How do lower- and higher-rated players differ?''} & Compare two filtered subsets & Compare groups \\
     \bottomrule
   \end{tabularx}
+  \caption{The five tasks, from the user's question to the view that answers it.}
+  \label{tab:tasks}
 \end{table}
+
+We went from one column to the next in two steps. To get the abstract task, we replaced each chess
+word in the question by the attribute behind it and its type, and the verb by a generic action.
+To get the view, we looked for the idiom that shows those attribute types and makes that action
+easy to do by eye.
+\begin{itemize}
+  \item \textbf{T1.} ``White's edge'' is the result (categorical, three values) and ``rating'' is
+    the rating range (ordinal), so the question asks how one attribute changes along the other.
+    Shares of a whole over ordered categories give a 100\% stacked bar per range.
+  \item \textbf{T2.} ``Which openings work'' means ordering 19 categories by a win rate, and ``at
+    my level'' is a filter on rating. Ranking needs positions on one common axis. Some families
+    have few games, so each one is drawn as an interval and not as a single point.
+  \item \textbf{T3.} ``Where'' asks for a count per square, and the 64 squares already have a
+    position that every player knows. We kept the board as the layout and put the count on color.
+  \item \textbf{T4.} ``How'' is the termination type (categorical) and ``when'' is the game length
+    (quantitative). ``My games'' means a rating range and an opening, so the distribution has to
+    be filtered by both: one bar chart per attribute, linked.
+  \item \textbf{T5.} The question names two sets of games and no single measure. The view
+    therefore repeats several measures for two groups that the user defines, side by side and in
+    the same colors, and shows the difference where the two are hard to tell apart by eye.
+\end{itemize}
 
 \newpage
 % =====================================================================
@@ -142,46 +171,41 @@ information-seeking mantra \textcite{shneiderman1996}.
 \section{The solution}
 % Owner: Alessandro. ~1.5 pages. Describe each view, and justify every design decision with a
 % first principle from the lectures.
-\app{} is a single-page web application with one tab per task (T1--T5). Above every tab, a summary
-panel states what the sample is and shows a histogram of games per rating range. Brushing that
-histogram filters every tab at once, so the user starts from an overview of the whole sample and
-zooms into their own level \parencite{shneiderman1996}. One color code runs through the whole
-application: white wins, draws and black wins are white, grey and near-black, like the pieces, and
-in Compare groups, group A is always orange and group B always blue.
+\app{} is a single-page web application with one tab per task (T1--T5). Above the tabs, a
+histogram of games per rating range is a global filter: brushing it filters every tab, so the user
+starts from an overview and zooms into their own level \parencite{shneiderman1996}. Colors are the
+same everywhere: white wins, draws and black wins are white, grey and near-black, like the pieces,
+and in Compare groups A is orange and B is blue.
 
 \subsection{Views}
 \paragraph{Results by Elo (T1, Figure~\ref{fig:overview}).} One 100\% stacked bar per rating range
-gives the share of white wins, draws and black wins. White wins sit on the bottom baseline and black
-wins hang from the top, so both are read on a common scale. Draws are the thin middle segment
-whose trend matters most: they more than double with rating. They are therefore repeated below as
-their own dot chart with 95\% Wilson intervals, on an axis cut to the data, which a bar chart could
-not do. Ranges outside the global brush are dimmed rather than removed, so the trend keeps its context.
+gives the share of white wins, draws and black wins. White sits on the bottom baseline and black
+hangs from the top, so both are read on a common scale. The draw rate, which more than doubles with
+rating, is repeated below as a dot chart with 95\% Wilson intervals on an axis cut to the data,
+which a bar chart does not allow.
 
 \paragraph{Openings (T2, Figure~\ref{fig:openings}).} A forest plot ranks the 19 opening families by
-how much they favour white. Each family is a 95\% interval of the chosen side's win rate, drawn
-against a dashed line for the average game, so ``better than average'' is a position on a common
-scale and the interval's width shows how much data stands behind it. Switching between white and black keeps
-every family in its row. A second level lists the named openings inside one family. Below, a
-heatmap gives each family's share of games per rating range (Figure~\ref{fig:popularity}).
+the chosen side's win rate. Each family is a 95\% interval against a dashed line for the average
+game, so ``better than average'' is a position on a common scale and the interval's width shows how
+much data is behind it. A second level lists the named openings of one family, and a heatmap gives
+each family's share of games per rating range (Figure~\ref{fig:popularity}).
 
 \paragraph{Board heatmap (T3, Figure~\ref{fig:board}).} An 8$\times$8 board colors each square by
-how many moves (or captures, checks or mates) land on it, for one side, one piece type and one
-opening family. The single-hue blue scale grows with the square root of the count, so that e4
-and d4 do not wash out the rest of the board. The legend states the actual counts at both ends.
+how many moves (or captures, checks or mates) land on it, for one side, piece type and opening
+family. The single-hue scale grows with the square root of the count, so that e4 and d4 do not wash
+out the rest of the board, and the legend states the actual counts.
 
 \paragraph{How games end (T4, Figure~\ref{fig:endings}).} Three linked bar charts show the
-termination type (checkmate, resignation, time forfeit, other) by rating range, by opening family
-and by game length. Clicking a range or a family filters the other panels; clicking it again
-clears the filter. Checkmates and time forfeits sit at the two ends of each stacked bar, so both are
-read from a baseline. Only time forfeits carry the accent color, and the other endings are a grey ramp.
+termination type (checkmate, resignation, time forfeit, other) by rating range, opening family and
+game length. Clicking a range or a family filters the other panels. Checkmates and time forfeits
+sit at the two ends of each stacked bar, so both are read from a baseline.
 
 \paragraph{Compare groups (T5).} The user defines two groups, each a rating range plus an opening
-family, and every section of the page compares them: results, piece survival
-(Figure~\ref{fig:compare-survival}), where moves land (Figure~\ref{fig:compare-board}), small
-habits and opening choice (Figure~\ref{fig:compare-openings}). The board view shows each
-square's \emph{share} of the group's moves, so groups of very different sizes compare, and adds a
-third board with the difference on a diverging orange--white--blue scale. The survival view is
-drawn on the board itself: every piece is filled from the bottom up to how often it is still on the
+family, and the page compares them on results, piece survival
+(Figure~\ref{fig:compare-survival}), where moves land (Figure~\ref{fig:compare-board}), habits and
+opening choice (Figure~\ref{fig:compare-openings}). The boards show each square's \emph{share} of
+the group's moves, so groups of different sizes compare, and a third board shows the difference.
+Survival is drawn on the board itself: every piece is filled up to how often it is still on the
 board at the end of the game, an idiom borrowed from \textcite{vandijk2022}.
 
 \begin{figure}[htb]
@@ -196,8 +220,8 @@ board at the end of the game, an idiom borrowed from \textcite{vandijk2022}.
 % DRAFT to go through together (all of us). Rows for color/perception: Gaby.
 % Lecture numbers: L01 intro, L02 encoding and color, L03 basic charts, L04 interaction,
 % L05 design, L06 preprocessing, L07 recap.
-Table~\ref{tab:principles} walks the visualization pipeline \parencite{haber1990,card1999},
-from the raw games to what the user sees, and names the principle behind each decision.
+Table~\ref{tab:principles} walks the visualization pipeline \parencite{haber1990,card1999}
+and names the principle behind each decision.
 
 \begin{table}[htb]
   \footnotesize
@@ -205,48 +229,36 @@ from the raw games to what the user sees, and names the principle behind each de
     \toprule
     \textbf{Decision in our visualization} & \textbf{Principle (lecture) and reference} \\
     \midrule
-    \sectionrow{2}{Data analysis --- raw data $\rightarrow$ prepared data}
-    Stratified sample in 100-Elo strata, so rare ratings are represented; games with a rating gap
-      over 100 left out & Sampling: stratified, with a minimum per group (L06) \\
+    \sectionrow{2}{Data analysis: raw data $\rightarrow$ prepared data}
+    Stratified sample in 100-Elo strata; games with a rating gap over 100 left out & Stratified
+      sampling, with a minimum per group (L06) \\
     Openings named from the moves with Lichess's own table, checked against games that have the
       header (98.6\% agree) & Data profiling and wrangling (L06) \parencite{kandel2011} \\
-    Habits stored as numerator and denominator per family and rating, so any mix of groups sums
-      before it divides & Aggregation (L06) \\
-    \sectionrow{2}{Filtering --- prepared data $\rightarrow$ focus data}
+    \sectionrow{2}{Filtering: prepared data $\rightarrow$ focus data}
     One rating brush filters every tab; opening family pickers & Overview first, zoom and filter
       (L04) \parencite{shneiderman1996} \\
-    Ranges and families with too few games are hidden, not drawn with huge intervals & Data
-      reduction; say how thin the evidence is (L06) \\
-    \sectionrow{2}{Mapping --- focus data $\rightarrow$ geometric data}
+    Ranges and families with too few games are hidden & Data reduction (L06) \\
+    \sectionrow{2}{Mapping: focus data $\rightarrow$ geometric data}
     Win rates as position on a common scale, never as area or color & Expressiveness and
-      effectiveness; channel ranking (L02) \parencite{mackinlay1986,munzner2014} \\
+      effectiveness (L02) \parencite{mackinlay1986,munzner2014} \\
     Every rate shown with its 95\% interval and against the average game & Expose uncertainty
       (L06) \\
-    Results as white, grey and near-black: a luminance-only scale & Color scale matches an ordered
-      attribute; monotonic luminance (L02) \\
+    Results as white, grey and near-black & Monotonic luminance for an ordered attribute (L02) \\
     Board: one hue, square-root scale, legend with actual counts & Single-hue sequential scale;
       a non-linear mapping must be stated (L02) \\
     Group difference: orange--white--blue around zero & Diverging scale for a meaningful
       midpoint (L02) \\
-    Same white/draw/black colors in every tab; A orange and B blue everywhere & Consistency
+    Same result colors in every tab; A orange and B blue everywhere & Consistency
       across views (L04) \parencite{wangbaldonado2000} \\
-    The board as the base of the heatmaps and the survival chart & The layout follows the
-      domain's own space \todo{} \\
-    \sectionrow{2}{Rendering --- geometric data $\rightarrow$ image}
-    Ranges outside the brush dimmed, not removed, in Results by Elo & De-emphasizing vs.\ hiding
-      (L04) \\
-    One accent color (time forfeits, the selected range); context in grey & Pre-attentive
-      pop-out (L02) \\
-    Shares written inside the stacked bars; units on every axis & Direct labeling over legends
-      (L02) \\
-    All colors checked with a color-blindness simulation (deuteranopia, protanopia, tritanopia) &
+    \sectionrow{2}{Rendering: geometric data $\rightarrow$ image}
+    Ranges outside the brush dimmed, not removed; one accent color, context in grey &
+      De-emphasizing vs.\ hiding (L04); pre-attentive pop-out (L02) \\
+    All colors checked with a color-blindness simulation &
       Colorblind-safe color scales (L02) \\
-    \sectionrow{2}{Interaction --- feeding back into every stage}
-    Linked click-filters in How games end; a second click clears & Brushing and linking;
+    \sectionrow{2}{Interaction: feeding back into every stage}
+    Linked click-filters in How games end & Brushing and linking;
       coordinated views (L04) \parencite{wangbaldonado2000} \\
     Hover for counts, shares and intervals & Details on demand (L04) \parencite{shneiderman1996} \\
-    Compare pickers stay on screen while scrolling; every section redraws & Coordinated
-      multiple views (L04) \\
     \sectionrow{2}{Perception $\rightarrow$ knowledge $\rightarrow$ exploration}
     Each tab title is the user's question; the views are exploratory, not a fixed story &
       Van Wijk's model of use (L07) \parencite{vanwijk2005}; declarative vs.\ exploratory (L01)
@@ -259,31 +271,23 @@ from the raw games to what the user sees, and names the principle behind each de
 
 \subsection{Design process}
 % Owner: Alessandro. What we tried and dropped: the lecturer wants the work and the dead ends visible.
-Several views were redesigned after we looked at them critically, or after feedback:
+Beyond the dropped tabs of Section~2, three views were redesigned:
 \begin{itemize}[nosep]
-  \item \emph{Results by Elo} first showed only the 100\% stacked bars. White's edge changes by about
-        three points across ratings, which a full 0--100\% bar axis hides, and a bar axis cannot be
-        cut (L03). Hence the separate draw-rate chart, on a zoomed axis with intervals.
-  \item \emph{Openings} began as a chart of score plus number of games per family, which was
-        overplotted. We replaced it with horizontal bars and then with the forest plot. We also dropped the
-        chess ``score'' (a draw counts \textonehalf) for the plain win rate, which needs no explanation,
-        and dropped a per-family ``score by rating'' chart that was flat and said nothing.
-  \item A \emph{Rating gap} tab compared the stronger player's actual score with the score Elo
-        predicts. It answered no question from our task list, so we removed it.
+  \item \emph{Results by Elo} first showed only the stacked bars. Differences across ratings are a
+        few points, which a 0--100\% bar axis hides, and a bar axis cannot be cut (L03). Hence the
+        separate draw-rate chart, on a zoomed axis with intervals.
+  \item \emph{Openings} began as an overplotted chart of score and number of games per family,
+        then became horizontal bars, then the forest plot. We also replaced the chess ``score'' (a
+        draw counts \textonehalf) with the plain win rate, which needs no explanation.
   \item The lecturer found an early version ``a bit boring'' and suggested comparing lower- and
-        higher-rated players (23/11). This became the Compare groups tab, which is now the core of
-        our use case (Section~\ref{sec:usecase}).
-  \item The new sample has no opening header, so we wrote the opening naming step instead of
-        relying on Lichess's labels.
+        higher-rated players (23/11). This became the Compare groups tab, now the core of our
+        use case (Section~\ref{sec:usecase}).
 \end{itemize}
-\todo{others: palette changes, board design}
 
 \subsection{Implementation}
-A Python pipeline (polars) turns the sample into small precomputed JSON aggregates, and one step
-replays every game with python-chess to know which piece was captured. The front end (React,
-Vega-Lite \parencite{vegalite}) loads the aggregates on demand and is deployed as a static site, so no
-server is needed. Every figure in this report is regenerated from the running application by a
-script.
+A Python pipeline (polars, python-chess) turns the sample into small precomputed JSON aggregates.
+The front end (React, Vega-Lite \parencite{vegalite}) is a static site, and every figure in this
+report is regenerated from it by a script.
 
 % =====================================================================
 \section{Example use case}\label{sec:usecase}
@@ -292,19 +296,18 @@ script.
 % Every number below was read from the app with the filters described.
 % The four figures are regenerated by report/screenshots.py.
 Consider a club player rated about 1200 who answers 1.e4 with the Caro-Kann. The usual advice is
-that it is a solid but passive opening, one that only pays off once you understand its pawn
-structures, and so better learned later. Their question: \emph{is the Caro-Kann a good choice at
-my level, or should I put it off?}
+that it is solid but passive and only pays off once you understand its pawn structures, so it is
+better learned later. Their question: \emph{is the Caro-Kann a good choice at my level, or should I
+put it off?}
 
-\paragraph{Is it good for black at my rating? (T2)} The player brushes the 1000--1399 range on the
-rating histogram (17{,}115 games), opens the Openings tab, switches the side to black and picks
-the group of replies to 1.e4 (Figure~\ref{fig:story-openings}). Of all 19 families, the
-Caro-Kann gives black the best results in this range: black wins 49.1\% of 696 games, against
-46.2\% in the average game. Its 95\% interval (45.4--52.8\%) still crosses the dashed average
-line, so the view itself warns that the edge could be noise. Moving the brush to 1800--2199, the
-Caro-Kann drops to sixth (47.6\% against 46.4\%). The popularity heatmap below
-(Figure~\ref{fig:popularity}) shows the reverse trend: the Caro-Kann is 4.1\% of games at
-1000--1399 and 6.7\% at 1800--2199. Stronger players pick it more often, yet do not score better with it.
+\paragraph{Is it good for black at my rating? (T2)} The player brushes 1000--1399 on the rating
+histogram (17{,}115 games), opens Openings, switches to black and picks the replies to 1.e4
+(Figure~\ref{fig:story-openings}). Of all 19 families, the Caro-Kann gives black the best results
+in this range: black wins 49.1\% of 696 games, against 46.2\% in the average game. Its 95\%
+interval (45.4--52.8\%) still crosses the average line, so the view itself warns that the edge
+could be noise. With the brush on 1800--2199 it drops to sixth (47.6\% against 46.4\%), while the
+popularity heatmap (Figure~\ref{fig:popularity}) shows its share of games rising from 4.1\% to
+6.7\%. Stronger players pick it more often, yet do not score better with it.
 
 \begin{figure}[htb]
   \centering
@@ -314,32 +317,24 @@ Caro-Kann drops to sixth (47.6\% against 46.4\%). The popularity heatmap below
   \label{fig:story-openings}
 \end{figure}
 
-\paragraph{How do my games differ from stronger players'? (T5)} In Compare groups the player sets
-group A to Elo 1000--1399 and group B to 1800--2199, both with the Caro-Kann. The results bars are almost
-identical (black wins 49\% against 48\%), but the habits differ
-(Figure~\ref{fig:story-habits}). In group A, 29\% of players never castle (18\% in B), 11\%
-bring the queen out in the first five moves (6.5\%), 27\% of games end in mate (22\%), and games
-are six moves shorter (31.2 against 37.5). Setting both groups' opening back to ``all'' separates
-what belongs to the opening from what belongs to the rating. Castling and game length barely
-move (29\% and 15\% never castle; 31.6 and 37.2 moves), so those gaps come from rating. Early
-queen moves do move: 17\% and 10\% over all openings. A Caro-Kann game at any level sees fewer of them.
+\paragraph{How do my games differ from stronger players'? (T5, T4)} In Compare groups the player
+sets group A to Elo 1000--1399 and group B to 1800--2199, both with the Caro-Kann. The results are
+almost identical (black wins 49\% against 48\%), but the habits differ
+(Figure~\ref{fig:story-habits}): in A, 29\% of players never castle (18\% in B), 11\% bring the
+queen out in the first five moves (6.5\%), and games are six moves shorter (31.2 against 37.5).
+Setting both groups to all openings separates the opening from the rating. Castling and game
+length barely move (29\% and 15\% never castle; 31.6 and 37.2 moves), so those gaps come from
+rating. Early queen moves rise to 17\% and 10\%, so a Caro-Kann game at any level sees fewer of
+them. Mates are rarer too: in How games end, 27.2\% of Caro-Kann games at 1000--1399 end in
+checkmate, against 30.4\% at this rating overall.
 
-\begin{figure}[htb]
-  \centering
-  \includegraphics[width=0.7\linewidth]{figures/fig-story-habits.png}
-  \caption{Compare groups, habits. Group A (orange): Elo 1000--1399; group B (blue): Elo
-    1800--2199; both Caro-Kann games only.}
-  \label{fig:story-habits}
-\end{figure}
-
-\paragraph{Where are the games played? (T3, T5)} Further down the same page, the difference board
-(Figure~\ref{fig:story-board}) shows where each group's moves land. Group A spends a larger share of
-its moves on the opening's own squares: c6 and d5, black's first two moves (4.0\% and 4.7\% of all moves,
-against 3.3\% and 4.3\% in B), and c3 and f3, white's knights. Group B spreads out to the king's
-side: g3, h4, h5, f5 and g6. These are the squares of the main line, where black's bishop goes to f5
-and then g6 and white chases it with the h-pawn. Part of this gap is game length: a shorter game gives
-its first moves more weight. But the blue squares say what the 1800s know and the 1200s do not
-yet play: the main line itself.
+\paragraph{Where are the games played? (T3, T5)} The difference board
+(Figure~\ref{fig:story-board}) shows that group A spends a larger share of its moves on the
+opening's first squares, c6 and d5 (4.0\% and 4.7\% of all moves, against 3.3\% and 4.3\% in B).
+Group B spreads out to the king's side (g3, h4, h5, f5, g6), the squares of the main line, where
+black's bishop goes to f5 and g6 and white chases it with the h-pawn. Part of this gap is game
+length, since a shorter game gives its first moves more weight. Even so, the blue squares suggest
+that the 1800s reach the main line and the 1200s do not yet play it.
 
 \begin{figure}[htb]
   \centering
@@ -349,34 +344,18 @@ yet play: the main line itself.
   \label{fig:story-board}
 \end{figure}
 
-\paragraph{Which pieces survive? (T5)} The survival board (Figure~\ref{fig:story-survival}) shows
-the opening at work at both levels. White's e-pawn survives only 14\% of games in A and 13\% in B,
-and black's d-pawn 23\% and 17\%. Both are usually taken around move 7 or 8, in the exchange on e4
-that defines the Caro-Kann. With no piece selected, the view points at the piece on which the two
-groups differ most: black's e-pawn, kept until the end in 58\% of group A's games and 47\% of
-group B's. Over all openings it survives in only 37\% and 36\%. At 1000--1399 the
-Caro-Kann's games end before its pawn structure is ever broken open.
-
-\begin{figure}[htb]
-  \centering
-  \includegraphics[width=0.55\linewidth]{figures/fig-story-survival.png}
-  \caption{Compare groups, piece survival, group A (Elo 1000--1399, Caro-Kann). Each piece is
-    filled up to how often it is still on the board at the end of the game.}
-  \label{fig:story-survival}
-\end{figure}
-
-\paragraph{How do these games end? (T4)} With the brush still on 1000--1399, clicking the
-Caro-Kann in How games end filters the other two panels. Fewer of its games end in checkmate than at
-this rating overall (27.2\% against 30.4\%), and slightly more end by resignation (39.7\% against
-38.0\%) or on time (29.9\% against 28.9\%). At 1800--2199 the Caro-Kann's endings match the average to within half a point.
+\paragraph{Which pieces survive? (T5)} On the survival board (Figure~\ref{fig:story-survival}),
+white's e-pawn survives only 14\% of games in A and 13\% in B: it goes in the exchange on e4 that
+defines the Caro-Kann. The view points at the piece on which the groups differ most, black's
+e-pawn, kept until the end in 58\% of A's games and 47\% of B's (37\% and 36\% over all openings).
+At 1000--1399 the Caro-Kann's games end before its pawn structure is broken open.
 
 \paragraph{What the player learns.} The usual advice does not hold at this level. At 1000--1399 the
-Caro-Kann does at least as well for black as any other family, its games see less early queen play
-and end in mate less often. What does change with rating is visible too: stronger players reach the
-main line and break the structure open, and leaving the king in the centre and short games come with
-the rating, not with the opening. No single lookup in an opening database shows this. It took the
-rating brush, the side switch, the confidence intervals against the average, and two groups that
-differ in one attribute only, used across five views, with no query written by hand.
+Caro-Kann does at least as well for black as any other family, with less early queen play and
+fewer mates. Leaving the king in the centre and short games come with the rating, not with the
+opening. A single lookup in an opening database would not show this. The player needed the rating
+brush, the side switch, the intervals against the average, and two groups that differ in one
+attribute only, across five views.
 
 % =====================================================================
 \section{Challenges and limitations}
@@ -490,6 +469,21 @@ Declared following the DAISY disclosure categories. Tool(s) used: Claude (Anthro
   \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-compare-openings.png}
   \caption{Compare groups (T5). Share of each group\textquotesingle s games per opening family.}
   \label{fig:compare-openings}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.7\linewidth]{figures/fig-story-habits.png}
+  \caption{Use case: Compare groups, habits. Group A (orange): Elo 1000--1399; group B (blue): Elo
+    1800--2199; both Caro-Kann games only.}
+  \label{fig:story-habits}
+\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.55\linewidth]{figures/fig-story-survival.png}
+  \caption{Use case: Compare groups, piece survival, group A (Elo 1000--1399, Caro-Kann). Each piece is
+    filled up to how often it is still on the board at the end of the game.}
+  \label{fig:story-survival}
 \end{figure}
 
 \end{document}
