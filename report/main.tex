@@ -151,42 +151,55 @@ information-seeking mantra \textcite{shneiderman1996}.
 \section{The solution}
 % Owner: Alessandro. ~1.5 pages. Describe each view, and justify every design decision with a
 % first principle from the lectures.
-\app{} is a single-page web application with one tab per task (T1--T5). Above the tabs, a
-histogram of games per rating range is a global filter: brushing it filters every tab, so the user
-starts from an overview and zooms into their own level \parencite{shneiderman1996}. Colors are the
-same everywhere: white wins, draws and black wins are white, grey and near-black, like the pieces,
-and in Compare groups A is orange and B is blue.
+\app{} is a single-page web app with one tab per task (T1--T5). Above the tabs, a histogram of
+games per rating range acts as a global filter: brushing it filters every tab except Compare
+groups, which has its own rating pickers, so the user starts from all games and narrows down to
+their own level \parencite{shneiderman1996}. Colors mean the
+same thing in every tab. White wins, draws and black wins are white, grey and near-black, like the
+pieces, and in Compare groups group A is orange and group B is blue.
 
 \subsection{Views}
-\paragraph{Results by Elo (T1, Figure~\ref{fig:overview}).} One 100\% stacked bar per rating range
-gives the share of white wins, draws and black wins. White sits on the bottom baseline and black
-hangs from the top, so both are read on a common scale. The draw rate, which more than doubles with
-rating, is repeated below as a dot chart with 95\% Wilson intervals on an axis cut to the data,
-which a bar chart does not allow.
+For each tab we give the chart it is built on and why we chose it. Smaller charts that only
+repeat a count are left out.
 
-\paragraph{Openings (T2, Figure~\ref{fig:openings}).} A forest plot ranks the 19 opening families by
-the chosen side's win rate. Each family is a 95\% interval against a dashed line for the average
-game, so ``better than average'' is a position on a common scale and the interval's width shows how
-much data is behind it. A second level lists the named openings of one family, and a heatmap gives
-each family's share of games per rating range (Figure~\ref{fig:popularity}).
+\paragraph{Results by Elo (T1, Figure~\ref{fig:overview}).} A 100\% stacked bar chart with one bar
+per rating range, since the three results are shares of a whole. White wins start from the bottom
+and black wins hang from the top, so both are read from a baseline. Our first version stopped
+there. Draws are the middle band, though, so they have no baseline, and they are only a few
+percent of the games, which is hard to read on a 0--100\% axis. We therefore added a chart of the
+draw rate alone: one point per 200-point rating bracket with its 95\% Wilson interval, joined by a
+line, on its own axis from zero.
 
-\paragraph{Board heatmap (T3, Figure~\ref{fig:board}).} An 8$\times$8 board colors each square by
-how many moves (or captures, checks or mates) land on it, for one side, piece type and opening
-family. The single-hue scale grows with the square root of the count, so that e4 and d4 do not wash
-out the rest of the board, and the legend states the actual counts.
+\paragraph{Openings (T2, Figure~\ref{fig:openings}).} A forest plot. Each opening family is a bar
+that spans the 95\% Wilson interval of the chosen side's win rate, next to a dashed line for the average
+game. The rows are sorted by how much the family favors white (white wins minus black wins) and
+keep that order when the user switches side, so the best families for white are at the top and
+the best for black at the bottom. Ranking needs one common scale, and the interval shows when a
+family has too few games to trust its rank. We plot the plain win rate rather than chess's score, in which a draw counts half,
+because it needs no explanation. A second level ranks the named openings inside one family, and a
+heatmap shows how often each family is played in each rating range (Figure~\ref{fig:popularity}).
 
-\paragraph{How games end (T4, Figure~\ref{fig:endings}).} Three linked bar charts show the
-termination type (checkmate, resignation, time forfeit, other) by rating range, opening family and
-game length. Clicking a range or a family filters the other panels. Checkmates and time forfeits
-sit at the two ends of each stacked bar, so both are read from a baseline.
+\paragraph{Board heatmap (T3, Figure~\ref{fig:board}).} The chessboard itself, with each square
+colored by how many moves land on it, for one side, piece type and opening family, or by how many
+captures, checks or mates land on it over all openings. Every player knows where the squares are,
+so the position needs no axis. The color is a single hue on a square-root scale, because otherwise
+e4 and d4 would use up the whole scale. The legend names the scale and gives its two ends, and
+hovering a square gives its count.
+
+\paragraph{How games end (T4, Figure~\ref{fig:endings}).} Three stacked bar charts of the
+way the game ended (checkmate, resignation, draw, time forfeit) by rating range, opening family and
+game length. They are linked: clicking a range or a family filters the other two charts, so how and
+when games end can be read for one group of games. Checkmates and time forfeits sit at the two ends
+of each bar, so both start from a baseline.
 
 \paragraph{Compare groups (T5).} The user defines two groups, each a rating range plus an opening
-family, and the page compares them on results, piece survival
-(Figure~\ref{fig:compare-survival}), where moves land (Figure~\ref{fig:compare-board}), habits and
-opening choice (Figure~\ref{fig:compare-openings}). The boards show each square's \emph{share} of
-the group's moves, so groups of different sizes compare, and a third board shows the difference.
-Survival is drawn on the board itself: every piece is filled up to how often it is still on the
-board at the end of the game, an idiom borrowed from \textcite{vandijk2022}.
+family, and the tab shows them side by side in the same charts: results as stacked bars, opening
+choice and white's score per opening as one dot per group (Figure~\ref{fig:compare-openings}), and
+habits such as never castling or bringing the queen out early. Two boards show each square's
+\emph{share} of the group's moves, so groups of different sizes can be compared, and a third board
+shows the difference on a diverging scale (Figure~\ref{fig:compare-board}). Piece survival is drawn
+on the board too: each piece is filled up to the share of games in which it is still on the board
+at the end (Figure~\ref{fig:compare-survival}), an idiom we took from \textcite{vandijk2022}.
 
 \begin{figure}[htb]
   \centering
@@ -196,12 +209,13 @@ board at the end of the game, an idiom borrowed from \textcite{vandijk2022}.
   \label{fig:overview}
 \end{figure}
 
-\subsection{Design decisions along the visualization pipeline}\label{sec:principles}
-% DRAFT to go through together (all of us). Rows for color/perception: Gaby.
+\subsection{Other design decisions}\label{sec:principles}
+% Cut down from the full pipeline table (it is still in git history): only the decisions that
+% are not already explained in the Views above or in Sections 2 and 3.
 % Lecture numbers: L01 intro, L02 encoding and color, L03 basic charts, L04 interaction,
 % L05 design, L06 preprocessing, L07 recap.
-Table~\ref{tab:principles} walks the visualization pipeline \parencite{haber1990,card1999}
-and names the principle behind each decision.
+Table~\ref{tab:principles} lists the decisions that apply to every view, with the principle
+behind each.
 
 \begin{table}[htb]
   \footnotesize
@@ -209,60 +223,23 @@ and names the principle behind each decision.
     \toprule
     \textbf{Decision in our visualization} & \textbf{Principle (lecture) and reference} \\
     \midrule
-    \sectionrow{2}{Data analysis: raw data $\rightarrow$ prepared data}
-    Stratified sample in 100-Elo strata; games with a rating gap over 100 left out & Stratified
-      sampling, with a minimum per group (L06) \\
-    Openings named from the moves with Lichess's own table, checked against games that have the
-      header (98.6\% agree) & Data profiling and wrangling (L06) \parencite{kandel2011} \\
-    \sectionrow{2}{Filtering: prepared data $\rightarrow$ focus data}
-    One rating brush filters every tab; opening family pickers & Overview first, zoom and filter
-      (L04) \parencite{shneiderman1996} \\
     Ranges and families with too few games are hidden & Data reduction (L06) \\
-    \sectionrow{2}{Mapping: focus data $\rightarrow$ geometric data}
     Win rates as position on a common scale, never as area or color & Expressiveness and
       effectiveness (L02) \parencite{mackinlay1986,munzner2014} \\
-    Every rate shown with its 95\% interval and against the average game & Expose uncertainty
-      (L06) \\
-    Results as white, grey and near-black & Monotonic luminance for an ordered attribute (L02) \\
-    Board: one hue, square-root scale, legend with actual counts & Single-hue sequential scale;
-      a non-linear mapping must be stated (L02) \\
-    Group difference: orange--white--blue around zero & Diverging scale for a meaningful
-      midpoint (L02) \\
-    Same result colors in every tab; A orange and B blue everywhere & Consistency
-      across views (L04) \parencite{wangbaldonado2000} \\
-    \sectionrow{2}{Rendering: geometric data $\rightarrow$ image}
-    Ranges outside the brush dimmed, not removed; one accent color, context in grey &
+    In Results by Elo, ranges outside the brush are dimmed, not removed; one accent color,
+      context in grey &
       De-emphasizing vs.\ hiding (L04); pre-attentive pop-out (L02) \\
     All colors checked with a color-blindness simulation &
       Colorblind-safe color scales (L02) \\
-    \sectionrow{2}{Interaction: feeding back into every stage}
-    Linked click-filters in How games end & Brushing and linking;
-      coordinated views (L04) \parencite{wangbaldonado2000} \\
     Hover for counts, shares and intervals & Details on demand (L04) \parencite{shneiderman1996} \\
-    \sectionrow{2}{Perception $\rightarrow$ knowledge $\rightarrow$ exploration}
     Each tab title is the user's question; the views are exploratory, not a fixed story &
       Van Wijk's model of use (L07) \parencite{vanwijk2005}; declarative vs.\ exploratory (L01)
       \parencite{berinato2016} \\
     \bottomrule
   \end{tabularx}
-  \caption{Design decisions along the visualization pipeline, with the principle behind each.}
+  \caption{Design decisions that apply to every view, with the principle behind each.}
   \label{tab:principles}
 \end{table}
-
-\subsection{Design process}
-% Owner: Alessandro. What we tried and dropped: the lecturer wants the work and the dead ends visible.
-Beyond the dropped tabs of Section~2, three views were redesigned:
-\begin{itemize}[nosep]
-  \item \emph{Results by Elo} first showed only the stacked bars. Differences across ratings are a
-        few points, which a 0--100\% bar axis hides, and a bar axis cannot be cut (L03). Hence the
-        separate draw-rate chart, on a zoomed axis with intervals.
-  \item \emph{Openings} began as an overplotted chart of score and number of games per family,
-        then became horizontal bars, then the forest plot. We also replaced the chess ``score'' (a
-        draw counts \textonehalf) with the plain win rate, which needs no explanation.
-  \item The lecturer found an early version ``a bit boring'' and suggested comparing lower- and
-        higher-rated players (23/11). This became the Compare groups tab, now the core of our
-        use case (Section~\ref{sec:usecase}).
-\end{itemize}
 
 \subsection{Implementation}
 A Python pipeline (polars, python-chess) turns the sample into small precomputed JSON aggregates.
@@ -411,7 +388,7 @@ Declared following the DAISY disclosure categories. Tool(s) used: Claude (Anthro
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-openings.png}
-  \caption{Openings (T2). Families ranked by white\textquotesingle s win rate, each bar the 95\% interval, against the average of all games (dashed).}
+  \caption{Openings (T2). Families ranked by how much they favor white (white wins minus black wins), each bar the 95\% interval of white\textquotesingle s win rate, against the average of all games (dashed).}
   \label{fig:openings}
 \end{figure}
 \begin{figure}[htbp]
