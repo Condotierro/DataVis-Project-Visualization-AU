@@ -38,13 +38,13 @@
 \todo{introduction and motivation}
 \section{Introduction and motivation}
 
-Chess is one of the most heavily documented games in the world. Every rated game on Lichess is published openly, one file per month, and a single month holds millions of games (about 30~GB compressed). Each game records both ratings, the opening, the result, how it ended and every move. Almost nobody reads this directly. The people who would benefit most are club players and coaches, and they mostly get their guidance from opening books and engine evaluations. Those sources describe strong play, not what happens at the user's own level.
+Chess, one of the most popular game is one of the most heavily documented games in the world. Every rated game on Lichess is published openly, one file per month, and a single month holds millions of games (about 30~GB compressed). Each game records both ratings, the opening, the result, how it ended and every move. Almost nobody reads this directly. The people who would benefit most are club players and coaches, and they mostly get their guidance from opening books and engine evaluations. Those sources describe strong play, not what happens at the user's own level.
 
 The questions players actually ask are different. Does my opening score well at 1200, or only once players understand its structures? When players at my level lose, are they mated, do they resign, or do they run out of time? Where on the board are games usually decided? None of these has a single right answer. Each is a pattern across thousands of games that changes with rating, side and opening. A table of win rates answers one question at a time and hides how the answer shifts as the rating changes. Existing tools such as the Lichess opening explorer and the Insights pages are also narrow. They show one position or one player's own games, not a whole population grouped by opening family and rating range.
 
 This is where visualization helps. A rating brush lets a player narrow thousands of games to their own level in one gesture. Confidence intervals show when a result is too thin to trust. A chessboard colored by activity needs no axis, because players already know where the squares are. Placing two rating groups side by side shows differences that no single lookup can.
 
-We built \app{}, an interactive tool over a sample of 100{,}000 rated 3+0 blitz games from September 2026. It lets the user filter by rating, compare opening families, see where on the board games are decided, study how games end, and compare two groups of players directly.
+We built an interactive solution for a sample of 100{,}000 rated 3+0 blitz games from September 2026. It lets the user filter by rating, compare opening families, see where on the board games are decided, study how games end, and compare two groups of players directly.
 
 %=====================================================================
 \section{Requirements elicitation}
