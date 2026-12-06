@@ -92,6 +92,39 @@ When we presented the project on 23 November, we received comprehensive feedback
 
 \todo{note from Dawid: I used this future paragraph as a lil bit of a reference when writing 3.2, you can keep that in mind and provide sufficient starting point or just ignore it, but let me know accordingly and I'll adjust my own paragraph again.}
 
+We followed the stages of a visualization pipeline \parencite{berinato2016}: collect, filter, sample, derive, then visualize. The source is the Lichess open database \parencite{lichessdb}. Each game is a PGN record with both players' ratings, the time control, the opening, the result, how the game ended and the full move list.
+
+\paragraph{Filtering.} The September 2026 file holds about 90 million rated games. We kept only 3+0 blitz, the most common time control, so that clock pressure is the same in every game. Most games on Lichess are between players with similar ratings, so we also kept only games where the two ratings differ by at most 100 points. This keeps the rating of a game meaningful and removes mismatches that do not represent balanced play. Finally, we removed games that did not end in a normal way: games ended by cheating (a rules infraction), games still in progress when the data was collected, and games abandoned because a player lost their connection.
+
+\paragraph{Sampling.} From the filtered games we drew 100{,}000 using proportional sampling over rating strata. The strata are 100-point bands of average rating, with open-ended bands below 800 and above 2400. Each stratum contributes in proportion to its share of the filtered games, so the sample keeps the shape of the full rating distribution while staying small enough to precompute and serve as a static site.
+
+\paragraph{Derived attributes.} Because the rating gap is at most 100 points, one number can stand for the strength of both players. We use the \emph{average Elo} of white and black as the rating of each game. It places the game in a stratum and drives the rating brush and all rating ranges in the views. We also derived the opening family (ECO codes grouped into 19 families), the number of moves in a game, the ending type shown in How games end (checkmate, resignation, draw, time forfeit, from result and termination), and the board events (moves, captures, checks, mates per square), which come from replaying each game.
+
+\paragraph{Attribute types.} Table~\ref{tab:attributes} lists the attributes by type \parencite{munzner2014}. Everything outside the table (player names, dates, clock times) is unused.
+
+\begin{table}[htb]
+  \small
+  \begin{tabularx}{\linewidth}{@{}l l Y@{}}
+    \toprule
+    \textbf{Attribute} & \textbf{Type} & \textbf{Notes} \\
+    \midrule
+    WhiteElo, BlackElo & Quantitative, discrete & Integer ratings, as recorded \\
+    Average Elo (derived) & Quantitative, continuous & Mean of the two ratings \\
+    Rating range (derived) & Ordinal & 100-point bands, open-ended at the ends \\
+    Result & Nominal & White win, draw, black win \\
+    Termination & Nominal & Normal, time forfeit \\
+    Ending type (derived) & Nominal & Checkmate, resignation, draw, time forfeit \\
+    ECO code & Nominal & Not one-to-one with opening names \\
+    Opening family (derived) & Nominal & 19 families \\
+    Game length (derived) & Quantitative, discrete & Number of moves \\
+    Square & Nominal (2D grid) & 64 squares \\
+    Piece, side & Nominal & 6 piece types, 2 sides \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Attributes used in \app{}, with their types.}
+  \label{tab:attributes}
+\end{table}
+
 \subsection{Tasks}
 
 We derived the abstract tasks seen in \ref{tab:tasks} utilizing the similar methodology following the principles mentioned in \cite{schulz2026lecture05}. The tables three columns visualize the user's question(why), a conversion to the abstract task (what) and the views that provide a solution (how) \cite{gotz2008}. As such for each question from the requirements eliciation we took four steps.
