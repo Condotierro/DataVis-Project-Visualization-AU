@@ -123,6 +123,8 @@ We followed the stages of a visualization pipeline \parencite{berinato2016}: col
   \label{tab:attributes}
 \end{table}
 
+\newpage
+
 \subsection{Tasks}
 
 We derived the abstract tasks seen in \ref{tab:tasks} utilizing the similar methodology following the principles mentioned in \cite{schulz2026lecture05}. The tables three columns visualize the user's question(why), a conversion to the abstract task (what) and the views that provide a solution (how) \cite{gotz2008}. As such for each question from the requirements eliciation we took four steps.
@@ -411,14 +413,12 @@ brush, the side switch, the intervals against the average, and two groups that d
 attribute only, across five views.
 
 % =====================================================================
-\section{Challenges and limitations}
 % Owner: Dawid. ~0.5 page. What was hard (data, elicitation, implementation), what the tool cannot
 % do, and what you would evaluate next.
 % Notes, use or drop: one month and one time control only; 100k-game sample; the rating-gap
 % filter excludes mismatched games; ECO families are coarse; per-opening board data covers moves
 % only (not captures, checks, mates); no evaluation with real users (a think-aloud with club
 % players would be next).
-\todo{challenges and limitations}
 \section{Challenges and limitations}
 
 \paragraph{Challenges.} The first challenge was the size of the data. A single month of Lichess holds about 90 million rated games, and the files are far too large to load into a browser or to filter interactively. We had to reduce the data in the pipeline, first by filtering to one time control and then by sampling, and to precompute small JSON aggregates for the front end. Every view therefore shows a summary computed in advance, not the games themselves, and any new question needs a new aggregate.
