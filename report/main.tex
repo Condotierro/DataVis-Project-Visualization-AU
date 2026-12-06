@@ -100,7 +100,7 @@ We derived the abstract tasks seen in \ref{tab:tasks} utilizing the similar meth
     \item  Naming the task and placing it in the workflow
 \end{itemize}
 
-\paragraph{1. Restating.}
+\paragraph{1. Restating}
 \begin{itemize}[nosep]
   \item[T1] How does the share of each result change across ordered rating ranges?
   \item[T2] For one rating range, which opening family has the highest win rate for a given side?
@@ -108,6 +108,46 @@ We derived the abstract tasks seen in \ref{tab:tasks} utilizing the similar meth
   \item[T4] How is the termination type distributed over rating range, opening family and game length?
   \item[T5] How do two filtered subsets differ in results, share of moves per square, piece
             survival and habits?
+\end{itemize}
+
+\paragraph{2. Splitting into R and C}
+\parencite{andrienko2006}.
+\begin{itemize}[nosep]
+  \item[T1] $R$: rating range (ordinal, 5). $C$: result (categorical, 3).
+  \item[T2] $R$: opening family (categorical, 19), rating range fixed by the filter. $C$: win rate.
+  \item[T3] $R$: square ($8\times8$ grid), with side, piece, opening and event type as filters.
+            $C$: event count.
+  \item[T4] $R$: rating range, opening family, game length (binned). $C$: termination type
+            (categorical, 4).
+  \item[T5] $R$: two subsets $R_A$ and $R_B$, each a rating range and an opening family.
+            $C$: results, square shares, piece survival, habit rates.
+\end{itemize}
+
+\paragraph{3. Deciding what's given and what's sought.}
+\begin{itemize}[nosep]
+  \item[T1] All of $R$ given, $C$ sought across the ordered set: synoptic lookup, a pattern
+            definition where the pattern is a trend.
+  \item[T2] All of $R$ given, $C$ compared between families: synoptic comparison. Picking the
+            best family is then an inverse lookup.
+  \item[T3] $C$ given (``the most activity''), $R$ sought (``where''): inverse lookup, i.e.\
+            \emph{locate} rather than \emph{identify} \parencite{schulz2026lecture05}. Read over
+            the whole board, it becomes synoptic.
+  \item[T4] Subsets of $R$ given, $C$ sought: synoptic lookup. Asking at which lengths checkmates
+            dominate inverts it into a pattern search; cross-filtering adds a comparison.
+  \item[T5] Two sets of references given, their patterns in $C$ compared: synoptic comparison.
+\end{itemize}
+
+\paragraph{4. Naming and l}
+\parencite{sedig2013,shneiderman1996}.
+\begin{itemize}[nosep]
+  \item[T1] \emph{Correlate}. The overview: the first tab, read before any filtering.
+  \item[T2] \emph{Compare, rank}. Zoom and filter: the rating brush, then a drill-down from family
+            to named openings.
+  \item[T3] \emph{Locate, characterize distribution}. Filter by side, piece and opening; details
+            on demand by hovering a square.
+  \item[T4] \emph{Characterize distribution}. Linked views: clicking one filters the others.
+  \item[T5] \emph{Compare}. The user defines both subsets; the difference is encoded explicitly
+            \parencite{gleicher2018}.
 \end{itemize}
 
 \begin{table}[!h]
