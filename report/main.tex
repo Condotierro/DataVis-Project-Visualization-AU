@@ -40,7 +40,7 @@ Chess players constantly make decisions based on intuition rather than evidence.
 
 These questions are about distributions over very many games, which makes them a good fit for visualization. A table of win rates answers one question at a time, while an interactive view lets the user filter by rating, move from an opening family down to a single line, and compare two groups side by side. The spatial questions (where pieces are captured, where games end) are naturally answered by drawing on a board, which is how players already think.
 
-The data is available in abundance. Lichess publishes every rated game played on the platform at \texttt{database.lichess.org}, as monthly PGN files. Each game carries both players' ratings, the opening (ECO code and name), the time control, the result, the termination type (normal, time forfeit, abandoned), and the full move list. The September 2026 file holds roughly \todo{N} million games and about 30~GB compressed. We restrict ourselves to rated 3+0 blitz games, the most popular single time control, so that rating and clock pressure are comparable across games.
+The data is available by Lichess who publishes every rated game played on the platform at \texttt{database.lichess.org}, as monthly PGN files. Each game carries both players' ratings, the opening (ECO code and name), the time control, the result, the termination type (normal, time forfeit, abandoned), and the full move list. The September 2026 file holds roughly 90 million games and about 30~GB compressed. 
 
 We built an interactive visualization for exploring these games. The user could filter sections by ELO ratings, the opening families, inspects a board heatmap of where games are decided, and compares two player groups side by side.
 
