@@ -249,45 +249,46 @@ information-seeking mantra \textcite{shneiderman1996}.
 \section{The solution}
 % Owner: Alessandro. ~1.5 pages. Describe each view, and justify every design decision with a
 % first principle from the lectures.
-\app{} is a single-page web app with one tab per task (T1--T5). Above the tabs, a histogram of
-games per rating range acts as a global filter: brushing it filters every tab except Compare
-groups, which has its own rating pickers, so the user starts from all games and narrows down to
-their own level \parencite{shneiderman1996}. Colors mean the
-same thing in every tab. White wins, draws and black wins are white, grey and near-black, like the
-pieces, and in Compare groups group A is orange and group B is blue.
+\app{} is a single-page web app with one tab per task (T1--T5)\footnote{The app is live at
+\url{https://condotierro.github.io/DataVis-Project-Visualization-AU/}.}. Above the tabs, a
+histogram of games per rating range acts as a global filter: brushing it filters every tab except
+Compare groups, which has its own rating pickers, so the user starts from all games and narrows
+them down to their own level. Colors mean the same thing in every tab: white wins, draws and black
+wins are white, grey and near-black, like the pieces, while in Compare groups group A is orange
+and group B is blue.
 
 \subsection{Views}
-For each tab we give the chart it is built on and why we chose it. Smaller charts that only
-repeat a count are left out.
+For each tab we describe the chart it is built on and why we chose it, leaving out the smaller
+charts that only repeat a count. Screenshots of every view are in Appendix~\ref{app:screens}.
 
-\paragraph{Results by Elo (T1, Figure~\ref{fig:overview}).} A 100\% stacked bar chart with one bar
+\paragraph{Results by Elo (T1, Figure~\ref{fig:draws}).} A 100\% stacked bar chart with one bar
 per rating range, since the three results are shares of a whole. White wins start from the bottom
 and black wins hang from the top, so both are read from a baseline. Our first version stopped
-there. Draws are the middle band, though, so they have no baseline, and they are only a few
-percent of the games, which is hard to read on a 0--100\% axis. We therefore added a chart of the
-draw rate alone: one point per 200-point rating bracket with its 95\% Wilson interval, joined by a
-line, on its own axis from zero.
+there. Draws, however, are the middle band, so they have no baseline, and since they are only a
+few percent of the games they are hard to read on a 0--100\% axis. For this reason we added a
+chart of the draw rate alone: one point per 200-point rating bracket with its 95\% Wilson
+interval, joined by a line, on its own axis starting from zero.
 
 \paragraph{Openings (T2, Figure~\ref{fig:openings}).} A forest plot. Each opening family is a bar
 that spans the 95\% Wilson interval of the chosen side's win rate, next to a dashed line for the average
 game. The rows are sorted by how much the family favors white (white wins minus black wins) and
 keep that order when the user switches side, so the best families for white are at the top and
 the best for black at the bottom. Ranking needs one common scale, and the interval shows when a
-family has too few games to trust its rank. We plot the plain win rate rather than chess's score, in which a draw counts half,
-because it needs no explanation. A second level ranks the named openings inside one family, and a
+family has too few games for its rank to be trusted. We plot the plain win rate rather than
+chess's score, in which a draw counts as half a win, because it needs no explanation. A second level ranks the named openings inside one family, and a
 heatmap shows how often each family is played in each rating range (Figure~\ref{fig:popularity}).
 
 \paragraph{Board heatmap (T3, Figure~\ref{fig:board}).} The chessboard itself, with each square
 colored by how many moves land on it, for one side, piece type and opening family, or by how many
-captures, checks or mates land on it over all openings. Every player knows where the squares are,
-so the position needs no axis. The color is a single hue on a square-root scale, because otherwise
-e4 and d4 would use up the whole scale. The legend names the scale and gives its two ends, and
+captures, checks or mates land on it over all openings. Since every player already knows where
+the squares are, the position needs no axis. The color is a single hue on a square-root scale,
+because on a linear one e4 and d4 alone would use up the whole range. The legend names the scale and gives its two ends, and
 hovering a square gives its count.
 
 \paragraph{How games end (T4, Figure~\ref{fig:endings}).} Three stacked bar charts of the
 way the game ended (checkmate, resignation, draw, time forfeit) by rating range, opening family and
-game length. They are linked: clicking a range or a family filters the other two charts, so how and
-when games end can be read for one group of games. Checkmates and time forfeits sit at the two ends
+game length. The three charts are linked: clicking a range or a family filters the other two, so
+how and when games end can be read for a single group of games. Checkmates and time forfeits sit at the two ends
 of each bar, so both start from a baseline.
 
 \paragraph{Compare groups (T5).} The user defines two groups, each a rating range plus an opening
@@ -298,14 +299,6 @@ habits such as never castling or bringing the queen out early. Two boards show e
 shows the difference on a diverging scale (Figure~\ref{fig:compare-board}). Piece survival is drawn
 on the board too: each piece is filled up to the share of games in which it is still on the board
 at the end (Figure~\ref{fig:compare-survival}), an idiom we took from \textcite{vandijk2022}.
-
-\begin{figure}[htb]
-  \centering
-  \includegraphics[width=\linewidth]{figures/fig-results.png}
-  \caption{Results by Elo (T1). Share of white wins, draws and black wins per rating range,
-    after the global rating filter. The other views are in Appendix~\ref{app:screens}.}
-  \label{fig:overview}
-\end{figure}
 
 \subsection{Other design decisions}\label{sec:principles}
 % Cut down from the full pipeline table (it is still in git history): only the decisions that
