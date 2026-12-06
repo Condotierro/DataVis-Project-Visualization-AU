@@ -421,7 +421,21 @@ attribute only, across five views.
 % only (not captures, checks, mates); no evaluation with real users (a think-aloud with club
 % players would be next).
 \todo{challenges and limitations}
+\section{Challenges and limitations}
 
+\paragraph{Challenges.} The first challenge was the size of the data. A single month of Lichess holds about 90 million rated games, and the files are far too large to load into a browser or to filter interactively. We had to reduce the data in the pipeline, first by filtering to one time control and then by sampling, and to precompute small JSON aggregates for the front end. Every view therefore shows a summary computed in advance, not the games themselves, and any new question needs a new aggregate.
+
+The second challenge was that every game has two ratings, one for white and one for black. A rating brush, a stacked bar per rating range and a result share all need a single position on an axis, and two different ratings do not give one. Treating the players separately would have doubled the number of groups and made the results for white and black hard to compare. We solved this by keeping only games where the ratings differ by at most 100 points and using their average as the rating of the game. This made the views readable, but it came at a cost, described below.
+
+Three further difficulties came up along the way. ECO codes do not map one to one to opening names, since a letter range such as B does not mean Sicilian, so we had to define 19 opening families by hand, and these are coarse. Some families have few games at low or high ratings, which made raw win rates misleading, and led to the forest plot with intervals and the hiding of ranges with too few games. Finally, the board views need event data (captures, checks, mates) that is not in the PGN headers, so each game had to be replayed move by move, which made preprocessing slow.
+
+\paragraph{Limitations.} The sample covers only September 2026 and only 3+0 blitz. Results may not carry over to other months, to longer time controls, or to bullet and rapid games, where clock pressure and the choice of openings differ. Players also choose their own time control, so the sample describes people who play 3+0, not all Lichess players.
+
+The tool represents games between two players within 100 rating points of each other. Games between mismatched players, where an upset or a large rating gap changes the result, are excluded, so \app{} says nothing about them. A single average rating also hides which side is the stronger one in a game, and white's edge in the results cannot be separated from a small rating difference within the 100-point window.
+
+The sample has 100{,}000 games, which is small next to the full month. Strata at the ends of the rating scale and the rarer opening families rest on few games, so the intervals there are wide. Per-opening board data covers moves only, not captures, checks or mates. The results are also descriptive: a family that scores well at a rating may do so because of who plays it, since the rating gap and the choice of opening are not independent of player skill and style. The views show what happens, not why.
+
+Finally, we have not evaluated \app{} with real users. The requirements came from our own group, with one active Lichess player, and feedback from the presentation on 23 November. A think-aloud study with club players and coaches would be the next step, to test whether the tool answers their questions and whether the views are understood as intended.
 % =====================================================================
 \section{Group work and division of labour}
 % ~0.5 page for group work: who was responsible for what, and what was done jointly.
