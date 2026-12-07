@@ -105,15 +105,13 @@ Because the rating gap is at most 100 points, one number can stand for the stren
     \midrule
     WhiteElo, BlackElo & Discrete & Integer ratings, as recorded \\
     Average Elo (derived) & Continuous & Mean of the two ratings \\
-    Rating range (derived) & Ordinal & 100-point bands, open-ended at the ends \\
     Result & Nominal & White win, draw, black win \\
-    Termination & Nominal & Normal, time forfeit \\
-    Ending type (derived) & Nominal & Checkmate, resignation, draw, time forfeit \\
+    Ending type & Nominal & Checkmate, resignation, draw, time forfeit \\
     ECO code & Nominal & Not one-to-one with opening names \\
     Opening family (derived) & Nominal & 19 families \\
-    Game length (derived) & Discrete & Number of moves \\
     Square & Nominal (2D grid) & 64 squares \\
     Piece, side & Nominal & 6 piece types, 2 sides \\
+    Move & Nominal & Move saying how the pieces move on the cell
     \bottomrule
   \end{tabularx}
   \caption{Attributes used in \app{}, with their types.}
