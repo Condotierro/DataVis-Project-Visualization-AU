@@ -402,7 +402,7 @@ attribute only, across five views.
 
 \section{Challenges and limitations}
 
-\paragraph{Challenges.} The first challenge was the size of the data. A single month of Lichess holds about 90 million rated games, and the files are far too large to load into a browser or to filter interactively. We had to reduce the data in the pipeline, first by filtering to one time control and then by sampling, and to precompute small JSON aggregates for the front end. Every view therefore shows a summary computed in advance, not the games themselves, and any new question needs a new aggregate.
+\paragraph{Challenges.} The first challenge was the huge size of the data. A single month of Lichess holds about 90 million rated games, which took more than 4 hours to load. We had to reduce the data in the pipeline, first by filtering to one time control and then by sampling, and to precompute small JSON aggregates for the front end. Every view therefore shows a summary computed in advance, not the games themselves, and any new question needs a new aggregate.
 
 The second challenge was that every game has two ratings, one for white and one for black. A rating brush, a stacked bar per rating range and a result share all need a single position on an axis, and two different ratings do not give one. Treating the players separately would have doubled the number of groups and made the results for white and black hard to compare. We solved this by keeping only games where the ratings differ by at most 100 points and using their average as the rating of the game. This made the views readable, but it came at a cost, described below.
 
