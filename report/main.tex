@@ -406,7 +406,7 @@ Lichess data for September 2026 holds about 90 million rated games, and loading 
 
 Every game has two ratings, and treating the players separately would have doubled the number of groups and made white and black hard to compare. Most games are played between players of similar strength, so we kept only games where the ratings differ by at most 100 points and used their average as the rating of the game. This made the views readable, but \app{} says nothing about mismatched games, where a large rating gap changes the result. A single average also hides which side is stronger, so white's edge cannot be separated from a small rating difference inside the 100-point window.
 
-ECO codes do not map one-to-one to opening names, and each family has many gambit branches, some rarely played and with very few observations. We grouped the codes into 19 families by hand with a dictionary, which makes the families coarse. Per-opening board data covers moves only, not captures, checks or mates.
+ECO codes do not map one-to-one to opening names, and each family has many gambit branches, some rarely played and with very few observations. We grouped the codes into 19 families by hand with a dictionary \parencite{ecodictionary}, which makes the families coarse. Per-opening board data covers moves only, not captures, checks or mates.
 % =====================================================================
 \section{Group work and division of labour}
 % ~0.5 page for group work: who was responsible for what, and what was done jointly.
