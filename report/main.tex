@@ -246,14 +246,7 @@ and group B is blue.
 \subsection{Views}
 For each tab we describe the chart description and the reason on why we chose it. Screenshots of every view can be viewed in Appendix~\ref{app:screens}.
 
-\paragraph{Results by Elo.} A 100\% stacked bar chart showing the percentage of when white wins, draws, and black wins. Then it is followed by the line graph with confidence interval which enunciates the draw percentages happening according to the ELO ranges.
-with one bar
-per rating range, since the three results are shares of a whole. White wins start from the bottom
-and black wins hang from the top, so both are read from a baseline. Our first version stopped
-there. Draws, however, are the middle band, so they have no baseline, and since they are only a
-few percent of the games they are hard to read on a 0--100\% axis. For this reason we added a
-chart of the draw rate alone: one point per 200-point rating bracket with its 95\% Wilson
-interval, joined by a line, on its own axis starting from zero.
+\paragraph{Results by Elo.} A 100\% stacked bar chart showing the percentage of when white wins, draws, and black wins. Then it is followed by the line graph with a confidence interval which enunciates the percentage of draws happening according to the ELO ranges.
 
 \paragraph{Openings.} A forest plot. Each opening family is a bar
 that spans the 95\% Wilson interval of the chosen side's win rate, next to a dashed line for the average
