@@ -402,13 +402,11 @@ attribute only, across five views.
 
 \section{Limitations}
 
-A single month of Lichess holds about 90 million rated games, and loading it took more than four hours. We therefore filtered to one time control and drew a proportional sample of 100{,}000 games. The sample covers only September 2026 and only 3+0 blitz, so the results may not carry over to other months or to bullet, rapid and classical games, where clock pressure and opening choice differ. Players also choose their own time control, so the sample describes people who play 3+0, not all Lichess players. Strata at the ends of the rating scale and the rarer opening families rest on few games, so their intervals are wide.
+Lichess data for September 2026 holds about 90 million rated games, and loading it took more than four hours. We therefore filtered to one time control and drew a proportional sample of 100{,}000 games. The sample covers only September 2026 and only 3+0 blitz, so the results may not carry over to other months or to bullet, rapid and classical games, where clock pressure and opening choice differ. Players also choose their own time control, so the sample describes people who play 3+0, not all Lichess players. Strata at the ends of the rating scale and the rarer opening families rest on few games, so their intervals are wide.
 
 Every game has two ratings, and treating the players separately would have doubled the number of groups and made white and black hard to compare. Most games are played between players of similar strength, so we kept only games where the ratings differ by at most 100 points and used their average as the rating of the game. This made the views readable, but \app{} says nothing about mismatched games, where a large rating gap changes the result. A single average also hides which side is stronger, so white's edge cannot be separated from a small rating difference inside the 100-point window.
 
 ECO codes do not map one-to-one to opening names, and each family has many gambit branches, some rarely played and with very few observations. We grouped the codes into 19 families by hand with a dictionary, which makes the families coarse. Per-opening board data covers moves only, not captures, checks or mates.
-
-The results are descriptive. A family that scores well at a rating may do so because of who plays it, since opening choice is not independent of player skill and style. The views show what happens, not why. Finally, we have not evaluated \app{} with real users. A think-aloud study with club players and coaches would be the next step.
 % =====================================================================
 \section{Group work and division of labour}
 % ~0.5 page for group work: who was responsible for what, and what was done jointly.
@@ -438,11 +436,12 @@ The results are descriptive. A family that scores well at a rating may do so bec
 \noindent
 \begin{tabular}{|p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}
 \hline
-\gaino\quad\textbf{I/we used generative artificial intelligence (GAI) to complete this project} \textit{(tick the box).}
-List the GAI tool(s) you used (remember to specify version):
+\textbf{We used generative artificial intelligence (GAI) to complete this project}
+\newline
+The GAI tools used:
 \begin{itemize}
-  \item % e.g. ChatGPT (GPT-4o), OpenAI
-  \item %
+  \item ChatGPT (GPT-5), OpenAI
+  \item Claude Code Opus 5.5
 \end{itemize}
 \\ \hline
 I/we used GAI tools in the following way \textit{(See accompanying list of possible uses for inspiration)}
