@@ -246,9 +246,9 @@ and group B is blue.
 \subsection{Views}
 For each tab we describe the chart description and the reason on why we chose it. Screenshots of every view can be viewed in Appendix~\ref{app:screens}.
 
-\paragraph{Results by Elo.} A 100\% stacked bar chart showing the percentage of when white wins, draws, and black wins. Then it is followed by the line graph with a confidence interval which enunciates the percentage of draws happening according to the ELO ranges.
+\paragraph{Results by Elo.} A 100\% stacked bar chart showing the percentage of when white wins, draws, and black wins (Figure~\ref{fig:results}). Then it is followed by the line graph with a confidence interval which enunciates the percentage of draws happening according to the ELO ranges (Figure~\ref{fig:draws}).
 
-\paragraph{Openings.} A forest plot. Each opening family is a bar
+\paragraph{Openings.} A forest plot (Figure~\ref{fig:openings}). Each opening family is a bar
 that spans the 95\% Wilson interval of the chosen side's win rate, next to a dashed line for the average
 game. The rows are sorted by how much the family favors white (white wins minus black wins) and
 keep that order when the user switches side, so the best families for white are at the top and
@@ -257,7 +257,7 @@ family has too few games for its rank to be trusted. We plot the plain win rate 
 chess's score, in which a draw counts as half a win, because it needs no explanation. A second level ranks the named openings inside one family, and a
 heatmap shows how often each family is played in each rating range (Figure~\ref{fig:popularity}).
 
-\paragraph{Board heatmap.} The chessboard itself, with each square
+\paragraph{Board heatmap.} The chessboard itself (Figure~\ref{fig:board}), with each square
 colored by how many moves land on it, for one side, piece type and opening family, or by how many
 captures, checks or mates land on it over all openings. Since every player already knows where
 the squares are, the position needs no axis. The color is a single hue on a square-root scale,
@@ -266,7 +266,7 @@ hovering a square gives its count.
 
 \paragraph{How games end.} Three stacked bar charts of the
 way the game ended (checkmate, resignation, draw, time forfeit) by rating range, opening family and
-game length. The three charts are linked: clicking a range or a family filters the other two, so
+game length (Figure~\ref{fig:endings}). The three charts are linked: clicking a range or a family filters the other two, so
 how and when games end can be read for a single group of games. Checkmates and time forfeits sit at the two ends
 of each bar, so both start from a baseline.
 
