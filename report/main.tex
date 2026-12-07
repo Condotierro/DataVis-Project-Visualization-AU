@@ -406,9 +406,9 @@ attribute only, across five views.
 
 The second challenge was that every game has two ratings, one for white and one for black. Treating the players separately would have doubled the number of groups and made the results for white and black hard to compare. We then found out thas most of the games are played by players of similar ratings, so we solved this by keeping only games where the ratings differ by at most 100 points and using their average as the rating of the game. This made the views readable, but it came at a cost, described below.
 
-The third challenge is that ECO codes do not map one-to-one to opening names because each family has so many gambit branches. We had to redefine 19 opening families by hand and use the dictionary to group them accordingly. Some gambits have few games at low or high ratings, which made raw win rates misleading.
+The third challenge is that ECO codes do not map one-to-one to opening names because each family has so many gambit branches, with some gambits that are not widely used which have a very few observations. We had to redefine 19 opening families by hand and use the dictionary to group them accordingly. 
 
-\paragraph{Limitations.} The sample covers only September 2026 and only 3+0 blitz. Results may not carry over to other months, to longer time controls, or to bullet and rapid games, where clock pressure and the choice of openings differ. Players also choose their own time control, so the sample describes people who play 3+0, not all Lichess players.
+\paragraph{Limitations.} The sample covers data from September 2026 and only 3+0 blitz. Results may not carry over to other months, to longer time controls, or to bullet and rapid games, where clock pressure and the choice of openings differ. Players also choose their own time control, so the sample describes people who play 3+0, not all Lichess players.
 
 The tool represents games between two players within 100 rating points of each other. Games between mismatched players, where an upset or a large rating gap changes the result, are excluded, so \app{} says nothing about them. A single average rating also hides which side is the stronger one in a game, and white's edge in the results cannot be separated from a small rating difference within the 100-point window.
 
