@@ -400,21 +400,15 @@ opening. A single lookup in an opening database would not show this. The player 
 brush, the side switch, the intervals against the average, and two groups that differ in one
 attribute only, across five views.
 
-\section{Challenges and limitations}
+\section{Limitations}
 
-\paragraph{Challenges.} The first challenge was the huge size of the data. A single month of Lichess holds about 90 million rated games, which took more than 4 hours to load. We had to reduce the data in the pipeline, first by filtering to one time control and then by proportional sampling to keep the size small but still represent the data well.
+A single month of Lichess holds about 90 million rated games, and loading it took more than four hours. We therefore filtered to one time control and drew a proportional sample of 100{,}000 games. The sample covers only September 2026 and only 3+0 blitz, so the results may not carry over to other months or to bullet, rapid and classical games, where clock pressure and opening choice differ. Players also choose their own time control, so the sample describes people who play 3+0, not all Lichess players. Strata at the ends of the rating scale and the rarer opening families rest on few games, so their intervals are wide.
 
-The second challenge was that every game has two ratings, one for white and one for black. Treating the players separately would have doubled the number of groups and made the results for white and black hard to compare. We then found out thas most of the games are played by players of similar ratings, so we solved this by keeping only games where the ratings differ by at most 100 points and using their average as the rating of the game. This made the views readable, but it came at a cost, described below.
+Every game has two ratings, and treating the players separately would have doubled the number of groups and made white and black hard to compare. Most games are played between players of similar strength, so we kept only games where the ratings differ by at most 100 points and used their average as the rating of the game. This made the views readable, but \app{} says nothing about mismatched games, where a large rating gap changes the result. A single average also hides which side is stronger, so white's edge cannot be separated from a small rating difference inside the 100-point window.
 
-The third challenge is that ECO codes do not map one-to-one to opening names because each family has so many gambit branches, with some gambits that are not widely used which have a very few observations. We had to redefine 19 opening families by hand and use the dictionary to group them accordingly. 
+ECO codes do not map one-to-one to opening names, and each family has many gambit branches, some rarely played and with very few observations. We grouped the codes into 19 families by hand with a dictionary, which makes the families coarse. Per-opening board data covers moves only, not captures, checks or mates.
 
-\paragraph{Limitations.} The sample covers data from September 2026 and the ones that are 3+0 blitz. Results may not carry over to other months, to longer time controls, or to bullet and rapid games, where clock pressure and the choice of openings differ. Players also choose their own time control, so the sample describes people who play 3+0, not all Lichess players.
-
-The tool represents games between two players within 100 rating points of each other. Games between mismatched players, where an upset or a large rating gap changes the result, are excluded, so \app{} says nothing about them. A single average rating also hides which side is the stronger one in a game, and white's edge in the results cannot be separated from a small rating difference within the 100-point window.
-
-The sample has 100{,}000 games, which is small next to the full month. Strata at the ends of the rating scale and the rarer opening families rest on few games, so the intervals there are wide. Per-opening board data covers moves only, not captures, checks or mates. The results are also descriptive: a family that scores well at a rating may do so because of who plays it, since the rating gap and the choice of opening are not independent of player skill and style. The views show what happens, not why.
-
-Finally, we have not evaluated \app{} with real users.  A think-aloud study with club players and coaches would be the next step, to test whether the tool answers their questions and whether the views are understood as intended.
+The results are descriptive. A family that scores well at a rating may do so because of who plays it, since opening choice is not independent of player skill and style. The views show what happens, not why. Finally, we have not evaluated \app{} with real users. A think-aloud study with club players and coaches would be the next step.
 % =====================================================================
 \section{Group work and division of labour}
 % ~0.5 page for group work: who was responsible for what, and what was done jointly.
@@ -435,9 +429,53 @@ Finally, we have not evaluated \app{} with real users.  A think-aloud study with
 \end{table}
 
 % =====================================================================
-\section{AI declaration}
+\section*{Declaration of use of GAI tools}
+\addcontentsline{toc}{section}{Declaration of use of GAI tools}
+\begingroup
+\newcommand{\gaino}{{\setlength{\fboxsep}{0pt}\fbox{\rule{0pt}{1.4ex}\rule{1.4ex}{0pt}}}} % empty box
+\newcommand{\gaiyes}{\leavevmode\rlap{\gaino}\makebox[1.5ex]{\footnotesize x}}           % ticked box
+\renewcommand{\arraystretch}{1.3}
+\noindent
+\begin{tabular}{|p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}
+\hline
+\gaino\quad\textbf{I/we used generative artificial intelligence (GAI) to complete this project} \textit{(tick the box).}
+List the GAI tool(s) you used (remember to specify version):
+\begin{itemize}
+  \item % e.g. ChatGPT (GPT-4o), OpenAI
+  \item %
+\end{itemize}
+\\ \hline
+I/we used GAI tools in the following way \textit{(See accompanying list of possible uses for inspiration)}
 
+\vspace{6pt}
+\begin{tabular}{|p{0.6\linewidth}|}
+\hline
+\rightskip=0pt plus 1fil \textbf{EXAMPLES OF LEGITIMATE USE CASES FOR GAI} \\ \hline
+\gaino\quad For inspiration in formulating a thesis statement \\ \hline
+\gaino\quad For inspiration in relation to choice of theory and method \\ \hline
+\gaino\quad For feedback on own text \\ \hline
+\gaino\quad For alternative ways of formulating text \\ \hline
+\gaino\quad To get started on my/our writing \\ \hline
+\gaino\quad To understand a topic better \\ \hline
+\gaino\quad To aid me in my reading process \\ \hline
+\gaino\quad I/we write about the topic of GAI in the project \\ \hline
+\gaino\quad To find gaps in our knowledge \\ \hline
+\gaino\quad To get started on my/our search for information \\ \hline
+\gaino\quad For programming tasks \\ \hline
+\gaino\quad For data analysis \\ \hline
+\gaino\quad To create diagrams \\ \hline
+\gaino\quad Other use case(s) (specify): \\ \hline
+\end{tabular}
 
+\vspace{6pt}
+\textit{For each relevant use case, explain how you used GAI (see an explanation of the various possibilities on Studypedia: \texttt{studypedia.au.dk/en/learning-tools/gai-and-chatbots}). For example, if you used GAI to generate information, explain how you did this and how you used the output in your paper.}
+\\ \hline
+% Write your explanation here, e.g. \textbf{For programming tasks:} ...
+\rule{0pt}{4cm}
+\\ \hline
+\end{tabular}%
+\endgroup
+% ---------------------------------------------------------------------------
 
 \printbibliography[title=Bibliography]
 
