@@ -246,7 +246,7 @@ and group B is blue.
 \subsection{Views}
 For each tab we describe the chart description and the reason on why we chose it. Screenshots of every view can be viewed in Appendix~\ref{app:screens}.
 
-\paragraph{Results by Elo (T1, Figure~\ref{fig:draws}).} A 100\% stacked bar chart with one bar
+\paragraph{Results by Elo.} A 100\% stacked bar chart with one bar
 per rating range, since the three results are shares of a whole. White wins start from the bottom
 and black wins hang from the top, so both are read from a baseline. Our first version stopped
 there. Draws, however, are the middle band, so they have no baseline, and since they are only a
@@ -254,7 +254,7 @@ few percent of the games they are hard to read on a 0--100\% axis. For this reas
 chart of the draw rate alone: one point per 200-point rating bracket with its 95\% Wilson
 interval, joined by a line, on its own axis starting from zero.
 
-\paragraph{Openings (T2, Figure~\ref{fig:openings}).} A forest plot. Each opening family is a bar
+\paragraph{Openings.} A forest plot. Each opening family is a bar
 that spans the 95\% Wilson interval of the chosen side's win rate, next to a dashed line for the average
 game. The rows are sorted by how much the family favors white (white wins minus black wins) and
 keep that order when the user switches side, so the best families for white are at the top and
@@ -263,20 +263,20 @@ family has too few games for its rank to be trusted. We plot the plain win rate 
 chess's score, in which a draw counts as half a win, because it needs no explanation. A second level ranks the named openings inside one family, and a
 heatmap shows how often each family is played in each rating range (Figure~\ref{fig:popularity}).
 
-\paragraph{Board heatmap (T3, Figure~\ref{fig:board}).} The chessboard itself, with each square
+\paragraph{Board heatmap.} The chessboard itself, with each square
 colored by how many moves land on it, for one side, piece type and opening family, or by how many
 captures, checks or mates land on it over all openings. Since every player already knows where
 the squares are, the position needs no axis. The color is a single hue on a square-root scale,
 because on a linear one e4 and d4 alone would use up the whole range. The legend names the scale and gives its two ends, and
 hovering a square gives its count.
 
-\paragraph{How games end (T4, Figure~\ref{fig:endings}).} Three stacked bar charts of the
+\paragraph{How games end.} Three stacked bar charts of the
 way the game ended (checkmate, resignation, draw, time forfeit) by rating range, opening family and
 game length. The three charts are linked: clicking a range or a family filters the other two, so
 how and when games end can be read for a single group of games. Checkmates and time forfeits sit at the two ends
 of each bar, so both start from a baseline.
 
-\paragraph{Compare groups (T5).} The user defines two groups, each a rating range plus an opening
+\paragraph{Compare groups.} The user defines two groups, each a rating range plus an opening
 family, and the tab shows them side by side in the same charts: results as stacked bars, opening
 choice and white's score per opening as one dot per group (Figure~\ref{fig:compare-openings}), and
 habits such as never castling or bringing the queen out early. Two boards show each square's
@@ -346,11 +346,8 @@ could be noise. With the brush on 1800--2199 it drops to sixth (47.6\% against 4
 \end{figure}
 
 \paragraph{How do my games differ from higher rated players'? (T5, T4)} In Compare groups the player sets group A to Elo 1000--1399 and group B to 1800--2199, both with the Caro-Kann. The results are almost identical (black wins 49\% against 48\%), but the habits differ (Figure~\ref{fig:story-habits}): in A, 29\% of players never castle (18\% in B), 11\% bring the queen out in the first five moves (6.5\%), and games are shorter with 31.2 against 37.5 moves on average.
-Setting both groups to all openings separates the opening from the rating. Castling and game
-length barely move (29\% and 15\% never castle; 31.6 and 37.2 moves), so those gaps come from
-rating. Early queen moves rise to 17\% and 10\%, so a Caro-Kann game at any level sees fewer of
-them. Mates are rarer too: in How games end, 27.2\% of Caro-Kann games at 1000--1399 end in
-checkmate, against 30.4\% at this rating overall.
+Setting both groups to all openings separates the opening from the rating. Castling and game length barely have no significant changes, so those gaps are suggested to come from
+rating. Early queen moves rise to 17\% and 10\%, so a Caro-Kann game at any level sees fewer of them. Mates are rarer too: in How games end, 27.2\% of Caro-Kann games at 1000--1399 end in checkmate, against 30.4\% at that rating overall.
 
 \paragraph{Where are the games played? (T3, T5)} The difference board
 (Figure~\ref{fig:story-board}) shows that group A spends a larger share of its moves on the
