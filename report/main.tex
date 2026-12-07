@@ -406,8 +406,7 @@ attribute only, across five views.
 
 The second challenge was that every game has two ratings, one for white and one for black. Treating the players separately would have doubled the number of groups and made the results for white and black hard to compare. We then found out thas most of the games are played by players of similar ratings, so we solved this by keeping only games where the ratings differ by at most 100 points and using their average as the rating of the game. This made the views readable, but it came at a cost, described below.
 
-Three further difficulties came up along the way. 
-The third challenge is when ECO codes do not map one to one to opening names, since a letter range such as B21 does not mean Sicilian, so we had to define 19 opening families and use the dictionary to group them accordingly. Some gambits have few games at low or high ratings, which made raw win rates misleading, and led to the forest plot with intervals and the hiding of ranges with too few games. Finally, the board views need event data (captures, checks, mates) that is not in the PGN headers, so each game had to be replayed move by move, which made preprocessing slow.
+The third challenge is that ECO codes do not map one-to-one to opening names because each family has so many gambit branches. We had to define 19 opening families by hand and use the dictionary to group them accordingly. Some gambits have few games at low or high ratings, which made raw win rates misleading.
 
 \paragraph{Limitations.} The sample covers only September 2026 and only 3+0 blitz. Results may not carry over to other months, to longer time controls, or to bullet and rapid games, where clock pressure and the choice of openings differ. Players also choose their own time control, so the sample describes people who play 3+0, not all Lichess players.
 
