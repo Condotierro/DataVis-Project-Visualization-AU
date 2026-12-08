@@ -1,6 +1,7 @@
 # Builds the LaTeX report (report/main.tex) on every push that touches report/ and uploads
-# main.pdf as a workflow artifact. On main it also replaces the rolling "report-latest"
-# release, so the newest PDF is always at .../releases/tag/report-latest.
+# main.pdf as a workflow artifact, as a check that it compiles. The PDF on the site does not
+# come from here: report/overleaf-sync.sh (cron on the Overleaf VPS) puts the PDF that Overleaf
+# compiled on the rolling "report-latest" release and starts the Pages deploy.
 name: Build report
 
 on:
@@ -14,7 +15,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -33,14 +34,3 @@ jobs:
         with:
           name: report
           path: report/main.pdf
-      - name: Publish to the report-latest release
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cp report/main.pdf chessviz-report.pdf
-          gh release delete report-latest --cleanup-tag --yes || true
-          gh release create report-latest chessviz-report.pdf \
-            --target "$GITHUB_SHA" --prerelease \
-            --title "Report (latest draft)" \
-            --notes "Built from $GITHUB_SHA on $(date -u +'%Y-%m-%d %H:%M UTC')."

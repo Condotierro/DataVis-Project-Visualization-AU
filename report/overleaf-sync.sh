@@ -2,7 +2,8 @@
 # Copies the report as it is on our Overleaf (https://dataviztex.amella.it) into report/ on the `overleaf`
 # branch, commits it and pushes. It never touches main or your checkout: it works in a temporary worktree.
 # Merge `overleaf` into main by hand when you want the text there.
-#   OVERLEAF_PASSWORD=... report/overleaf-sync.sh
+#   OVERLEAF_PASSWORD=... [GITHUB_TOKEN=...] report/overleaf-sync.sh
+# With GITHUB_TOKEN it also publishes Overleaf's compiled PDF to the site (see the end of the script).
 # Files deleted on Overleaf are not deleted here; files only in git (original-template/, screenshots.py) stay.
 # Overleaf is where the report is written now: a change pushed to report/ on main must also be uploaded there.
 set -euo pipefail
@@ -59,5 +60,38 @@ else
   git push -q origin "$BRANCH"
   echo "$(date '+%F %T') pushed to $BRANCH:"
   git show --stat --format='%h %s' HEAD | head -20
+fi
+
+# With GITHUB_TOKEN set (the cron job), also publish the PDF exactly as Overleaf compiles it: it replaces
+# chessviz-report.pdf on the rolling "report-latest" release, then the Pages deploy is started, which puts
+# that file behind the site's Report link. If the compile fails, the last good PDF stays up.
+if [ -n "${GITHUB_TOKEN:-}" ]; then
+  REPO=Condotierro/DataVis-Project-Visualization-AU
+  API=https://api.github.com/repos/$REPO
+  gh_api() { curl -fsS -H "Authorization: Bearer $GITHUB_TOKEN" -H 'Accept: application/vnd.github+json' "$@"; }
+  json() { python3 -c "import json,sys; d=json.load(sys.stdin); print($1)"; }
+
+  token=$(csrf "$SITE/project/$PROJECT")
+  curl -fsS -b "$jar" -c "$jar" -o "$tmp/compile.json" -H 'Content-Type: application/json' \
+    -X POST "$SITE/project/$PROJECT/compile?auto_compile=false" \
+    --data "$(printf '{"draft":false,"check":"silent","incrementalCompilesEnabled":true,"stopOnFirstError":false,"_csrf":"%s"}' "$token")"
+  pdf=$(json "next((f['url'] for f in d.get('outputFiles', []) if f['path'] == 'output.pdf'), '') if d['status'] == 'success' else ''" < "$tmp/compile.json")
+  if [ -z "$pdf" ]; then
+    echo "$(date '+%F %T') Overleaf compile failed ($(json "d['status']" < "$tmp/compile.json")); the site keeps the last PDF."
+  else
+    curl -fsS -b "$jar" -o "$tmp/report.pdf" "$SITE$pdf"
+    release=$(gh_api "$API/releases/tags/report-latest" 2>/dev/null || gh_api -X POST "$API/releases" \
+      --data '{"tag_name":"report-latest","target_commitish":"overleaf","name":"Report (latest draft)","prerelease":true}')
+    id=$(json "d['id']" <<<"$release")
+    for asset in $(json "' '.join(str(a['id']) for a in d['assets'] if a['name'] == 'chessviz-report.pdf')" <<<"$release"); do
+      gh_api -X DELETE "$API/releases/assets/$asset"
+    done
+    gh_api -o /dev/null -H 'Content-Type: application/pdf' --data-binary "@$tmp/report.pdf" \
+      "https://uploads.github.com/repos/$REPO/releases/$id/assets?name=chessviz-report.pdf"
+    gh_api -o /dev/null -X PATCH "$API/releases/$id" \
+      --data "{\"body\":\"Compiled on Overleaf ($SITE) on $(date -u +'%Y-%m-%d %H:%M UTC').\"}"
+    gh_api -X POST "$API/actions/workflows/deploy.yml/dispatches" --data '{"ref":"main"}'
+    echo "$(date '+%F %T') published Overleaf's PDF to report-latest and started the Pages deploy."
+  fi
 fi
 [ -z "${OVERLEAF_SYNC_STATE:-}" ] || echo "$hash" > "$OVERLEAF_SYNC_STATE"

@@ -1,14 +1,10 @@
-# Builds web/ and publishes it to GitHub Pages on every push to main, and again after
-# "Build report" finishes on main, so the site always carries the newest report PDF.
+# Builds web/ and publishes it to GitHub Pages on every push to main, and whenever the Overleaf
+# sync (report/overleaf-sync.sh) dispatches it after publishing a new report PDF.
 # One-time setup: repo Settings -> Pages -> Source: "GitHub Actions".
 name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
-  workflow_run:
-    workflows: [Build report]
-    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -40,7 +36,7 @@ jobs:
       - run: git lfs pull
         working-directory: .
       # The sidebar's Presentation links: the video (subtitles are committed next to it)
-      # and the report PDF from the rolling release that "Build report" keeps up to date.
+      # and the report PDF, as Overleaf compiled it, from the rolling report-latest release.
       - name: Add the video and report to the site
         env:
           GH_TOKEN: ${{ github.token }}
