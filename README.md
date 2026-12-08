@@ -2,6 +2,8 @@
 
 Interactive visualization of Lichess rated games (September 2026), for the AU Data Visualization course.
 
+**Presentation video:** [Presentation Video.mp4](Presentation%20Video.mp4) (about 4.5 minutes, with an English subtitle track you can turn on or off in your player; also as `Presentation Video.srt`). It is stored with Git LFS, so run `git lfs pull` after cloning to get the actual file.
+
 ```
 dataset/            raw Lichess dump (.pgn.zst, ~30 GB) -- not committed
 data/interim/       extracted games table (Parquet)   -- not committed
