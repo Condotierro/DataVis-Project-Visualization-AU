@@ -21,7 +21,12 @@
 \affiliation{Department of Computer Science, Aarhus University}
 \date{\today}
 \logo{\includegraphics[width=3.4cm]{figures/auseal_white.png}}
-\coverimage{figures/cover.png}   % TODO: replace with a screenshot of the app or a chess photo
+\coverimage{figures/cover.png}
+\hypersetup{
+  pdftitle={ChessViz: Chess Visualization},
+  pdfauthor={Alessandro Amella, Baran Göçebe, Dawid Maciejewski, Gaby Fionna},
+  pdfsubject={Data Visualization Course Project Report, Aarhus University},
+}
 
 \begin{document}
 \makecover
@@ -234,8 +239,8 @@ information-seeking mantra \textcite{shneiderman1996}.
 \section{The solution}
 % Owner: Alessandro. ~1.5 pages. Describe each view, and justify every design decision with a
 % first principle from the lectures.
-\app{} is a single-page web app with one tab per task (T1--T5)\footnote{The app is live at
-\url{https://condotierro.github.io/DataVis-Project-Visualization-AU/}.}. Above the tabs, a
+\app{} is a single-page web app with one tab per task (T1--T5), live at the address in
+Appendix~\ref{app:live}. Above the tabs, a
 histogram of games per rating range acts as a global filter: brushing it filters every tab except
 Compare groups, which has its own rating pickers, so the user starts from all games and narrows
 them down to their own level. Colors mean the same thing in every tab: white wins, draws and black
@@ -334,7 +339,7 @@ rating. Early queen moves rise to 17\% and 10\%, so a Caro-Kann game at any leve
 
 \begin{figure}[htb]
   \centering
-  \includegraphics[width=\linewidth]{figures/fig-story-board.png}
+  \includegraphics[width=400pt]{figures/fig-story-board.png}
   \caption{Compare groups, where moves land, Caro-Kann games only. Each board shows a square's
     share of the group's moves; the third board is the difference (orange: more in A, blue: more in B).}
   \label{fig:story-board}
@@ -421,6 +426,9 @@ For programming tasks & During the prototyping and implementation GAI was utiliz
 %  APPENDICES --- do not count towards the page limit
 % =====================================================================
 \appendix
+
+\section{The application}\label{app:live}
+The dashboard is live at \url{https://condotierro.github.io/DataVis-Project-Visualization-AU/}.
 
 \section{Data sources}\label{app:data}
 
