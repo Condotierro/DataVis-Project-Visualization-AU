@@ -47,10 +47,10 @@ export function PresentationLinks() {
       </Group>
 
       <Modal opened={opened} onClose={close} title="ChessViz presentation" size="xl" centered>
-        {/* The browser's own player; the subtitle track can be turned on from its CC menu. */}
+        {/* The browser's own player; subtitles start on (`default`) and can be turned off from its CC menu. */}
         <video controls autoPlay preload="metadata" style={{ width: '100%', aspectRatio: '16 / 9', display: 'block', background: '#000' }}>
           <source src={`${BASE}video.mp4`} type="video/mp4" />
-          <track kind="subtitles" src={`${BASE}video.vtt`} srcLang="en" label="English" />
+          <track kind="subtitles" src={`${BASE}video.vtt`} srcLang="en" label="English" default />
         </video>
       </Modal>
     </Box>
