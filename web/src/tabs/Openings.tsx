@@ -19,7 +19,7 @@ import {
 	MIN_GAMES,
 	RESULT_MARK,
 	resultColor,
-	scoreWithCI,
+	shareWithCI,
 	sumResults,
 	toResultRows,
 } from "../lib/chess";
@@ -47,10 +47,11 @@ type Side = "white" | "black";
 const SIDE_NAME = { white: "White", black: "Black" } as const;
 
 type Counts = { white: number; draw: number; black: number; games: number };
-// The chosen side's win rate (draws count as nothing) with its 95% interval.
+// The chosen side's win rate (draws count as nothing) with its 95% Wilson interval.
 function winRate(r: Counts, side: Side) {
 	const wins = side === "white" ? r.white : r.black;
-	return scoreWithCI({ white: wins, draw: 0, black: r.games - wins, games: r.games });
+	const { share, lo, hi } = shareWithCI(wins, r.games);
+	return { score: share, lo, hi };
 }
 
 // Sort key for both charts: white's wins minus black's, as a share of games. Best for white
