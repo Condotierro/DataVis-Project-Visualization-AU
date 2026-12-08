@@ -13,9 +13,9 @@ To wet your appetite for this project and to give you an inspiration for your ow
 
 **Hand-in via Brightspace:** [here](https://www.google.com/search?q=https://brightspace.au.dk/d2l/common/dialogs/quickLink/quickLink.d2l%3Fou%3D219790%26type%3Ddropbox%26rcode%3D600110B8-086A-4E95-9169-1AA65B8BC276-1257351)
 
-**Guidelines for preparing the report:**
+**Suggestion for preparing the report:**
 
-* max. 6 pages total, PDF format only
+* max. 6 pages for the main body of text, PDF format only
 * introduction and motivation - ca. 0.5 pages
 * description of the visualization problem (data + task abstraction) - ca.1 page
 * related work/existing solutions if any - ca. 0.5 pages
@@ -23,8 +23,7 @@ To wet your appetite for this project and to give you an inspiration for your ow
 * example use case showing at least 1 instance of the solution (your visualization) helping with the problem (e.g., supporting the task) - ca.1 page
 * short discussion of limitations - ca. 0.5 pages
 * in case of group work: clear description who was responsible for which aspects of the project, and which were taken on jointly - ca. 0.5 pages
-* bibliography as an appendix
-* [AI declaration](https://studerende.au.dk/en/gai) as an appendix - mandatory! Please also declare your "non-use" if you have not used AI, to make this as explicit as possible.
+* bibliography and AI declaration as an appendix (Please also declare your "non-use" if you have not used AI, to make this as explicit as possible.)
 
 Please note that in the same way as for your visualization, also for your report the overall principle of Form-follows-Function applies. This means, you should use the report structure that best fits your report contents and not vice versa! Think about what you need to get across to the censors, so that we can best gauge the efforts you have put into your project, and then adjust the suggested report structure above accordingly! For example, if you spent half the semester to get your visualization on the GPU so that it runs smoothly, you should definitely write about that even if there is no dedicated section on Implementation in the suggested report structure above.
 
@@ -32,7 +31,7 @@ Please note that in the same way as for your visualization, also for your report
 
 * max. 5 minutes
 * either uploaded as MP4 or put on Youtube/Rumble/Bitchute... (or both)
-* in case of the file being too large for handin via Brightspace use [Handbrake](https://handbrake.fr)
+* in case of the file being too large for hand-in via Brightspace use [Handbrake](https://handbrake.fr)
 * voice over in English
 
 ---
