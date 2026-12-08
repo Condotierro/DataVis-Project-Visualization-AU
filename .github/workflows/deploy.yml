@@ -1,9 +1,14 @@
-# Builds web/ and publishes it to GitHub Pages on every push to main.
+# Builds web/ and publishes it to GitHub Pages on every push to main, and again after
+# "Build report" finishes on main, so the site always carries the newest report PDF.
 # One-time setup: repo Settings -> Pages -> Source: "GitHub Actions".
 name: Deploy to GitHub Pages
 
 on:
   push:
+    branches: [main]
+  workflow_run:
+    workflows: [Build report]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -24,6 +29,24 @@ jobs:
         working-directory: web
     steps:
       - uses: actions/checkout@v4
+      # The presentation video is in Git LFS. Cache the LFS objects so a deploy doesn't use
+      # 24 MB of the repo's LFS bandwidth quota each time.
+      - run: git lfs ls-files --long | cut -d' ' -f1 | sort > .lfs-ids
+        working-directory: .
+      - uses: actions/cache@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-ids') }}
+      - run: git lfs pull
+        working-directory: .
+      # The sidebar's Presentation links: the video (subtitles are committed next to it)
+      # and the report PDF from the rolling release that "Build report" keeps up to date.
+      - name: Add the video and report to the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp "../Presentation Video.mp4" public/presentation/video.mp4
+          gh release download report-latest --pattern chessviz-report.pdf --output public/presentation/report.pdf
       - uses: actions/setup-node@v4
         with:
           node-version: 24

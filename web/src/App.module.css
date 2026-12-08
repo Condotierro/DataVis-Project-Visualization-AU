@@ -16,3 +16,15 @@
   color: var(--mantine-color-orange-5);
   background-color: rgba(254, 254, 254, 0.1);
 }
+
+/* Report / Video links at the bottom of the sidebar. */
+.presentationLink {
+  color: var(--mantine-color-white);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 700;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.presentationLink:hover {
+  color: var(--mantine-color-orange-5);
+}

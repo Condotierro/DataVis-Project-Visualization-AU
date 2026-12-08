@@ -5,6 +5,7 @@ import { PAGE, TEXT } from './lib/theme'
 import classes from './App.module.css'
 import { EloFilterProvider } from './lib/eloFilter'
 import { Summary } from './lib/Summary'
+import { PresentationLinks } from './lib/PresentationLinks'
 
 /** The site mark: a corner of a board, in the same colors as the favicon. */
 function Mark() {
@@ -59,6 +60,7 @@ export default function App() {
               />
             ))}
           </Stack>
+          <PresentationLinks />
         </AppShell.Navbar>
 
         <AppShell.Main>
