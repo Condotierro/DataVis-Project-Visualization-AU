@@ -36,20 +36,29 @@ fi
 
 git -C "$root" fetch -q origin
 if git -C "$root" ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
-  # Changes to Overleaf's files pushed to main after the last sync are not on Overleaf: syncing now would
-  # revert them. (Files only in git, like this script, don't count.)
-  # A file only counts if main's change is not already on Overleaf (someone may have copied it there by
-  # hand): merging main's change into Overleaf's copy must leave that copy as it is.
+  # A commit to main that changed Overleaf's files must be copied to Overleaf before a sync, or the sync
+  # would revert it. (Files only in git, like this script, don't count.) Only commits after the last sync
+  # are checked: each sync commit names the main commit it had seen ("Main-Seen:"); older sync commits
+  # without it fall back to their date. A commit counts as copied when applying its change to Overleaf's
+  # copy of a file leaves that copy as it is.
   mapfile -t files < <(unzip -Z1 "$tmp/project.zip" | grep -v '/$' | sed 's|^|report/|')
-  mapfile -t changed < <(git -C "$root" diff --name-only "origin/$BRANCH" origin/main -- "${files[@]}")
+  seen=$(git -C "$root" log -1 --format='%(trailers:key=Main-Seen,valueonly)' "origin/$BRANCH" | head -1)
+  if [ -n "$seen" ] && git -C "$root" cat-file -e "$seen^{commit}" 2>/dev/null; then
+    range=("$seen..origin/main")
+  else
+    range=(--since="$(git -C "$root" log -1 --format=%cI "origin/$BRANCH")" origin/main)
+  fi
   missed=
-  for f in "${changed[@]}"; do
-    now=$tmp/now/${f#report/}
-    git -C "$root" show "origin/$BRANCH:$f" > "$tmp/base" 2>/dev/null || : > "$tmp/base"
-    git -C "$root" show "origin/main:$f" > "$tmp/main" 2>/dev/null || : > "$tmp/main"
-    if ! git merge-file -p "$now" "$tmp/base" "$tmp/main" 2>/dev/null | cmp -s - "$now"; then
-      missed+="$f"$'\n'
-    fi
+  for c in $(git -C "$root" rev-list "${range[@]}" -- "${files[@]}"); do
+    for f in $(git -C "$root" diff-tree --no-commit-id --name-only -r "$c" -- "${files[@]}"); do
+      now=$tmp/now/${f#report/}
+      [ -f "$now" ] || continue
+      git -C "$root" show "$c^:$f" > "$tmp/base" 2>/dev/null || : > "$tmp/base"
+      git -C "$root" show "$c:$f" > "$tmp/main" 2>/dev/null || : > "$tmp/main"
+      if ! git merge-file -p "$now" "$tmp/base" "$tmp/main" 2>/dev/null | cmp -s - "$now"; then
+        missed+="$(git -C "$root" log -1 --format='%h %s' "$c") ($f)"$'\n'
+      fi
+    done
   done
   if [ -n "$missed" ] && [ "${FORCE:-}" != 1 ]; then
     echo "$(date '+%F %T') main changed files that are on Overleaf; copy the changes there first (or FORCE=1):"
@@ -67,7 +76,8 @@ git add -A report
 if git diff --cached --quiet; then
   echo "Nothing changed on Overleaf since the last sync."
 else
-  git commit -q -m "docs(report): sync from Overleaf ($(date '+%Y-%m-%d %H:%M'))"
+  git commit -q -m "docs(report): sync from Overleaf ($(date '+%Y-%m-%d %H:%M'))" \
+    -m "Main-Seen: $(git -C "$root" rev-parse origin/main)"
   git push -q origin "$BRANCH"
   echo "$(date '+%F %T') pushed to $BRANCH:"
   git show --stat --format='%h %s' HEAD | head -20
