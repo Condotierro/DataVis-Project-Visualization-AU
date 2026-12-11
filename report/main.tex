@@ -124,7 +124,7 @@ Because the rating gap is at most 100 points, one number can stand for the stren
 \subsection{Tasks}
 \label{subsec:tasks}
 
-We derived the abstract tasks seen in \ref{tab:tasks} utilizing the similar methodology following the principles mentioned in \cite{schulz2026lecture05}. The tables three columns visualize the user's question(why), a conversion to the abstract task (what) and the views that provide a solution (how) \cite{gotz2008}. As such for each question from the requirements eliciation we took four steps.
+We derived the abstract tasks seen in \ref{tab:tasks} utilizing the similar methodology following the principles mentioned in \cite{schulz2026lecture05}. The tables' three columns visualize the user's question(why), a conversion to the abstract task (what) and the views that provide a solution (how) \cite{gotz2008}. As such for each question from the requirements elicitation we took four steps.
 
 
 \paragraph{1. Restating without chess vocabulary}
@@ -256,8 +256,7 @@ For each tab we describe the chart description and the reason on why we chose it
 game. The rows are sorted by how much the family favors white (white wins minus black wins) and
 keep that order when the user switches side, so the best families for white are at the top and
 the best for black at the bottom. Ranking needs one common scale, and the interval shows when a
-family has too few games for its rank to be trusted. We plot the plain win rate rather than
-chess's score, in which a draw counts as half a win, because it needs no explanation. A second level ranks the named openings inside one family, and a
+family has too few games for its rank to be trusted. A second level ranks the named openings inside one family, and a
 heatmap shows how often each family is played in each rating range (Figure~\ref{fig:popularity}).
 
 \paragraph{Board heatmap.} The chessboard itself  is now turned into a heatmap (Figure~\ref{fig:board}), with each square colored by how many moves land on it, captures, checks, or checkmates land on it over all openings. It can also be customized specifically by Openings and pieces moved. The color is a single hue on a square-root scale. There is also a small information box under the board, and by hovering over a square, the information box will show counts and percentages of related activities.
@@ -331,7 +330,7 @@ could be noise. With the brush on 1800--2199 it drops to sixth (47.6\% against 4
 \end{figure}
 
 \paragraph{How do my games differ from higher rated players'? (T5, T4)} In Compare groups the player sets group A to Elo 1000--1399 and group B to 1800--2199, both with the Caro-Kann. The results are almost identical (black wins 49\% against 48\%), but the habits differ (Figure~\ref{fig:story-habits}): in A, 29\% of players never castle (18\% in B), 11\% bring the queen out in the first five moves (6.5\%), and games are shorter with 31.2 against 37.5 moves on average.
-Setting both groups to all openings separates the opening from the rating. Castling and game length barely have no significant changes, so those gaps are suggested to come from
+Setting both groups to all openings separates the opening from the rating. Castling and game length don't have any significant changes, so those gaps are suggested to come from
 rating. Early queen moves rise to 17\% and 10\%, so a Caro-Kann game at any level sees fewer of them. Mates are rarer too: in How games end, 27.2\% of Caro-Kann games at 1000--1399 end in checkmate, against 30.4\% at that rating overall.
 
 \paragraph{Where are the games played? (T3, T5)} The difference board
