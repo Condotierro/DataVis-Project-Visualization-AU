@@ -38,11 +38,22 @@ git -C "$root" fetch -q origin
 if git -C "$root" ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
   # Changes to Overleaf's files pushed to main after the last sync are not on Overleaf: syncing now would
   # revert them. (Files only in git, like this script, don't count.)
+  # A file only counts if main's change is not already on Overleaf (someone may have copied it there by
+  # hand): merging main's change into Overleaf's copy must leave that copy as it is.
   mapfile -t files < <(unzip -Z1 "$tmp/project.zip" | grep -v '/$' | sed 's|^|report/|')
-  missed=$(git -C "$root" log --oneline "origin/$BRANCH..origin/main" -- "${files[@]}")
+  mapfile -t changed < <(git -C "$root" diff --name-only "origin/$BRANCH" origin/main -- "${files[@]}")
+  missed=
+  for f in "${changed[@]}"; do
+    now=$tmp/now/${f#report/}
+    git -C "$root" show "origin/$BRANCH:$f" > "$tmp/base" 2>/dev/null || : > "$tmp/base"
+    git -C "$root" show "origin/main:$f" > "$tmp/main" 2>/dev/null || : > "$tmp/main"
+    if ! git merge-file -p "$now" "$tmp/base" "$tmp/main" 2>/dev/null | cmp -s - "$now"; then
+      missed+="$f"$'\n'
+    fi
+  done
   if [ -n "$missed" ] && [ "${FORCE:-}" != 1 ]; then
     echo "$(date '+%F %T') main changed files that are on Overleaf; copy the changes there first (or FORCE=1):"
-    echo "$missed"
+    printf %s "$missed"
     exit 1
   fi
   git -C "$root" worktree add -q -B "$BRANCH" "$tmp/wt" "origin/$BRANCH"
