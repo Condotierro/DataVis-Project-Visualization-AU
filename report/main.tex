@@ -43,7 +43,7 @@
 
 The game of chess is one of the oldest and most popular games in the world. It began in India and spread through the whole world as it developed into the modern rules known nowadays. Great names such as Magnus Carlsen have inspired a lot of people to learn this game and to play better. One of the ways to learn this game is to watch many other games and then come up with a strategy such as the best opening move.
 
-As virtual technology developed, platforms such as Lichess.org \parencite{lichessdb} have moved millions of players online, where every game is recorded and published openly. In a single month, this widely loved game consisted of millions of recorded games. Allowing people to see the moves of games played the month before. 
+As online play grew, platforms such as Lichess.org \parencite{lichessdb} have moved millions of players online, where every game is recorded and published openly. In a single month, this widely loved game consisted of millions of recorded games. Allowing people to see the moves of games played the month before. 
 
 However, almost no one reads the published records directly. The people who would benefit most are club players and coaches, and they mostly get their guidance from opening books and engine evaluations, which sometimes are not relevant for individual players. Existing tools such as the Lichess opening explorer and the Insights pages are also narrow. They show one position or one player's own games, not a whole population grouped by opening family and rating range.
 
@@ -58,7 +58,7 @@ The starting point was a mock-up of a dashboard, and a list of questions a club 
 \begin{itemize}
     \item Strong players resigning much earlier than novice ones, resulting in many more checkmates in lower rating brackets.
     \item Some openings are very rarely played at low ratings (such as Caro-Kann)
-    \item Ocurrence of draws tends to grow with rating.
+    \item Occurrence of draws tends to grow with rating.
 \end{itemize}
 
 These hypotheses thus later became tasks in Section~\ref{subsec:tasks}, becoming T1, T2 and T4.
@@ -78,7 +78,6 @@ When we presented the project on 23 November, we received comprehensive feedback
 % missing. Task abstraction: use a framework from L05 (Andrienko; Gotz & Zhou; Munzner's
 % what/why/how) and state each task in abstract terms.
 \subsection{Data}
-\label{data}
 
 
 % Owner: Baran.
@@ -94,13 +93,13 @@ When we presented the project on 23 November, we received comprehensive feedback
 
 %\todo{note from Dawid: I used this future paragraph as a lil bit of a reference when writing 3.2, you can keep that in mind and provide sufficient starting point or just ignore it, but let me know accordingly and I'll adjust my own paragraph again.}
 
-We followed the stages of a visualization pipeline \parencite{berinato2016}: analyse raw data, filter, sample, derive, then visualize. The source is the Lichess open database \parencite{lichessdb}. Each game is a PGN record with both players' ratings, the time control, the opening, the result, how the game ended, and the full move list.
+We followed the stages of a visualization pipeline \parencite{berinato2016}: analyse raw data, filter, sample, derive, then visualize. The source is the Lichess open database \parencite{lichessdb}. Each game is a PGN record with both players' ratings, the time control, the opening, the result, how the game ended, and the full move list (Table~\ref{tab:attributes}).
 
 We took the most recent month of data collection, September 2026, which holds about 90 million rated games. We picked the 3+0 blitz, the most common time control played, so that clock pressure is the same in every game. Most games on Lichess are between players with similar ratings, so we also kept only games where the two ratings differ by at most 100 points. This enables us to remove mismatches that do not represent balanced play. Finally, we removed games that did not end in a normal way such as cheating, games still in progress when the data was collected, and games abandoned because a player lost their connection.
 
 From the filtered games we drew 100{,}000 using proportional sampling over rating. The strata are 100-point bands of average rating, with open-ended bands below 800 and above 2400. Each stratum contributes in proportion to its share of the filtered games, so the sample ensures representation of the distribution.
 
-Because the rating gap is at most 100 points, one number can stand for the strength of both players. We use the average Elo of white and black as the ELO representative rating of each game. We also derived the opening family by ECO codes, which then were grouped into 19 big opening families.
+Because the rating gap is at most 100 points, one number can stand for the strength of both players. We use the average Elo of white and black as the Elo representative rating of each game. We also derived the opening family by ECO codes, which then were grouped into 19 big opening families.
 
 \begin{table}[htb]
   \small
@@ -124,7 +123,7 @@ Because the rating gap is at most 100 points, one number can stand for the stren
 \subsection{Tasks}
 \label{subsec:tasks}
 
-We derived the abstract tasks seen in \ref{tab:tasks} utilizing the similar methodology following the principles mentioned in \cite{schulz2026lecture05}. The tables' three columns visualize the user's question(why), a conversion to the abstract task (what) and the views that provide a solution (how) \cite{gotz2008}. As such for each question from the requirements elicitation we took four steps.
+We derived the abstract tasks seen in Table~\ref{tab:tasks} utilizing the similar methodology following the principles mentioned in \parencite{schulz2026lecture05}. The tables' three columns visualize the user's question(why), a conversion to the abstract task (what) and the views that provide a solution (how) \parencite{gotz2008}. As such for each question from the requirements elicitation we took four steps.
 
 
 \paragraph{1. Restating without chess vocabulary}
@@ -178,7 +177,6 @@ We derived the abstract tasks seen in \ref{tab:tasks} utilizing the similar meth
 \end{itemize}
 
 \begin{table}[!h]
-\label{tasks}
   \small
   \begin{tabularx}{\linewidth}{@{}l Y Y Y@{}}
     \toprule
@@ -205,34 +203,34 @@ We derived the abstract tasks seen in \ref{tab:tasks} utilizing the similar meth
 % came from Oliver Brennan's analysis of 2.2 million games, posted on Quora); earlier AU course projects. What none of them offers:
 % two rating groups side by side, endings cross-filtered by opening and length.
 \paragraph{Chess platforms.} 
-The Lichess opening explorer, a tool already used by many players, \textcite{lichessexplorer} shows, for the current position, how often next
+The Lichess opening explorer \parencite{lichessexplorer}, a tool already used by many players, shows, for the current position, how often next
 moves are to be played and their white/draw/black split, filtered by time control and rating range; like
 \app{}, it places a game by the players' average rating. Lichess Chess Insights
-\textcite{lichessinsights}, chess.com Insights \textcite{chesscominsights} and OpeningTree
-\textcite{openingtree} chart results and openings, but only for one player's own games. So these
+\parencite{lichessinsights}, chess.com Insights \parencite{chesscominsights} and OpeningTree
+\parencite{openingtree} chart results and openings, but only for one player's own games. So these
 tools answer one position or one player at a time. None aggregates a population by opening family,
 or shows where on the board and how games are decided.
 
-\paragraph{Visualization research.} Chess visualization papers in vast majority focus on explainining singular games.
+\paragraph{Visualization research.} Chess visualization papers in vast majority focus on explaining singular games.
 \textcite{lu2014} for example combines a score chart, an evolution graph of alternative moves and a board, meanwhile
-\textcite{hinterreiter2021} projects the positions of many games into 2D and draw each game as a
+\textcite{hinterreiter2021} projects the positions of many games into 2D and draws each game as a
 path, which visualizes how games diverge, but not how these outcomes depend on ratings. Papers on human play
-across skill levels, such as Maia \parencite{mcilroyyoung2020}, uses the same Lichess dumps and
+across skill levels, such as Maia \parencite{mcilroyyoung2020}, use the same Lichess dumps and
 rating bins, but tends to model the moves rather than visualizing them.
 
 \paragraph{Analyses of the Lichess database.} Lichess users have published analyses we learned
-from: opening scores across rating ranges \textcite{jk182scores,solonratings}, heatmaps of where
-pieces are captured \textcite{desfirsit2021} or stand in a given opening \textcite{jk182heatmaps},
+from: opening scores across rating ranges \parencite{jk182scores,solonratings}, heatmaps of where
+pieces are captured \parencite{desfirsit2021} or stand in a given opening \parencite{jk182heatmaps},
 and a warning that raw opening statistics overstate the differences between openings
-\textcite{d2d4c2c4wrong}, which together with the rating-gap problem motivated our 100-point
+\parencite{d2d4c2c4wrong}, which together with the rating-gap problem motivated our 100-point
 filter. Each is a set of static charts answering one question. 
 
-\paragraph{What \app{} adds.} We borrow the white,draw and black encoding and rating filter of the
+\paragraph{What \app{} adds.} We borrow the white, draw and black encoding and rating filter of the
 opening explorer and the board heatmap of the community analyses. What we found in none of them is
 (i)~a side-by-side comparison of two rating groups on results, openings, board use and piece
 survival, and (ii)~game endings cross-filtered by rating, opening family and game length, all on one
 consistently sampled set of games. Our overall interaction follows the visual
-information-seeking mantra \textcite{shneiderman1996}.
+information-seeking mantra \parencite{shneiderman1996}.
 
 
 % =====================================================================
@@ -250,7 +248,7 @@ and group B is blue.
 \subsection{Views}
 For each tab we describe the chart description and the reason on why we chose it. Screenshots of every view can be viewed in Appendix~\ref{app:screens}.
 
-\paragraph{Results by Elo.} A 100\% stacked bar chart showing the percentage of when white wins, draws, and black wins (Figure~\ref{fig:results}). Then it is followed by the line graph with a confidence interval which enunciates the percentage of draws happening according to the ELO ranges (Figure~\ref{fig:draws}).
+\paragraph{Results by Elo.} A 100\% stacked bar chart showing the percentage of when white wins, draws, and black wins (Figure~\ref{fig:results}). Then it is followed by the line graph with a confidence interval which enunciates the percentage of draws happening according to the Elo ranges (Figure~\ref{fig:draws}).
 
 \paragraph{Openings.} Viewer can customize choices of Openings according to its ECO families, or the whole 19 opening family possibilities. On top of that they can view as a player of white or black. A forest plot (Figure~\ref{fig:openings}) with each opening family is a bar that spans the 95\% Wilson interval of the chosen side's win rate, next to a dashed line for the average
 game. The rows are sorted by how much the family favors white (white wins minus black wins) and
@@ -269,7 +267,7 @@ shows the difference on a diverging scale (Figure~\ref{fig:compare-board}). Piec
 on the board too: each piece is filled up to the share of games in which it is still on the board
 at the end (Figure~\ref{fig:compare-survival}), an idiom we took from \textcite{vandijk2022}.
 
-\subsection{Other design decisions}\label{sec:principles}
+\subsection{Other design decisions}
 % Cut down from the full pipeline table (it is still in git history): only the decisions that
 % are not already explained in the Views above or in Sections 2 and 3.
 % Lecture numbers: L01 intro, L02 encoding and color, L03 basic charts, L04 interaction,
@@ -307,7 +305,7 @@ The front end (React, Vega-Lite \parencite{vegalite}) is a static site, and ever
 report is regenerated from it by a script.
 
 % =====================================================================
-\section{Example use case}\label{sec:usecase}
+\section{Example use case}
 % Owner: Alessandro. ~1 page. Walk through at least one concrete instance where the visualization
 % answers one of the tasks. Real values, real screenshots, what the user learns.
 % Every number below was read from the app with the filters described.
@@ -317,7 +315,7 @@ that it is solid but passive and only pays off once you understand its pawn stru
 better learned later. Their question: \emph{is the Caro-Kann a good choice at my level, or should I
 put it off?}
 
-\paragraph{Is it good for black at my rating? (T2)} The player choose the raings 1000--1399, opens Openings, switches to black and picks the replies to 1.e4
+\paragraph{Is it good for black at my rating? (T2)} The player chooses the ratings 1000--1399, opens Openings, switches to black and picks the replies to 1.e4
 (Figure~\ref{fig:story-openings}). Of all 19 families, the Caro-Kann gives black the best results in this range: black wins 49.1\% of 696 games. Its 95\% interval (45.4--52.8\%) still crosses the average line, so the view itself warns that the edge
 could be noise. With the brush on 1800--2199 it drops to sixth (47.6\% against 46.4\%), while the popularity heatmap (Figure~\ref{fig:popularity}) shows its share of games rising from 4.1\% to 6.7\% showing that stronger players pick it more often, yet do not score better with it.
 
@@ -350,7 +348,7 @@ Lichess data for September 2026 holds about 90 million rated games, and loading 
 
 Every game has two ratings, and treating the players separately would have doubled the number of groups and made white and black hard to compare. Most games are played between players of similar strength, so we kept only games where the ratings differ by at most 100 points and used their average as the rating of the game. This made the views readable, but \app{} says nothing about mismatched games, where a large rating gap changes the result. A single average also hides which side is stronger, so white's edge cannot be separated from a small rating difference inside the 100-point window.
 
-ECO codes do not map one-to-one to opening names, and each family has many gambit branches, some rarely played and with very few observations. We grouped the codes into 19 families by hand with a dictionary \parencite{ecodictionary}, which makes the families coarse. Per-opening board data covers moves only, not captures, checks or mates.
+ECO codes do not map one-to-one to opening names, and each family has many gambit branches, some rarely played and with very few observations. We grouped the codes by hand into 19 families, using an ECO dictionary \parencite{ecodictionary}, which makes the families coarse. Per-opening board data covers moves only, not captures, checks or mates.
 % =====================================================================
 \section{Group work and division of labour}
 % ~0.5 page for group work: who was responsible for what, and what was done jointly.
@@ -421,9 +419,9 @@ For programming tasks & During the prototyping and implementation GAI was utiliz
 \section{The application}\label{app:live}
 The dashboard is live at \url{https://condotierro.github.io/DataVis-Project-Visualization-AU/}.
 
-\section{Data sources}\label{app:data}
+\section{Data sources}
 
-Data was sourced from \hyperlink{https://database.lichess.org/}{https://database.lichess.org/}
+Data was sourced from \url{https://database.lichess.org/}
 
 \section{Full-page screenshots}\label{app:screens}
 % Regenerate with report/screenshots.py (default state of each tab).
