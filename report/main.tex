@@ -124,7 +124,7 @@ Because the rating gap is at most 100 points, one number can stand for the stren
 \subsection{Tasks}
 \label{subsec:tasks}
 
-We derived the abstract tasks seen in \ref{tab:tasks} utilizing the similar methodology following the principles mentioned in \cite{schulz2026lecture05}. The tables three columns visualize the user's question(why), a conversion to the abstract task (what) and the views that provide a solution (how) \cite{gotz2008}. As such for each question from the requirements eliciation we took four steps.
+We derived the abstract tasks seen in \ref{tab:tasks} utilizing the similar methodology following the principles mentioned in \cite{schulz2026lecture05}. The tables' three columns visualize the user's question(why), a conversion to the abstract task (what) and the views that provide a solution (how) \cite{gotz2008}. As such for each question from the requirements elicitation we took four steps.
 
 
 \paragraph{1. Restating without chess vocabulary}
@@ -331,19 +331,11 @@ could be noise. With the brush on 1800--2199 it drops to sixth (47.6\% against 4
 \end{figure}
 
 \paragraph{How do my games differ from higher rated players'? (T5, T4)} In Compare groups the player sets group A to Elo 1000--1399 and group B to 1800--2199, both with the Caro-Kann. The results are almost identical (black wins 49\% against 48\%), but the habits differ (Figure~\ref{fig:story-habits}): in A, 29\% of players never castle (18\% in B), 11\% bring the queen out in the first five moves (6.5\%), and games are shorter with 31.2 against 37.5 moves on average.
-Setting both groups to all openings separates the opening from the rating. Castling and game length barely have no significant changes, so those gaps are suggested to come from
+Setting both groups to all openings separates the opening from the rating. Castling and game length don't have any significant changes, so those gaps are suggested to come from
 rating. Early queen moves rise to 17\% and 10\%, so a Caro-Kann game at any level sees fewer of them. Mates are rarer too: in How games end, 27.2\% of Caro-Kann games at 1000--1399 end in checkmate, against 30.4\% at that rating overall.
 
 \paragraph{Where are the games played? (T3, T5)} The difference board
 (Figure~\ref{fig:story-board}) shows that group A spends a larger share of its moves on the opening's first squares, c6 and d5 (4.0\% and 4.7\% of all moves, against 3.3\% and 4.3\% in B). Group B spreads out to the king's side (g3, h4, h5, f5, g6), the squares of the main line, where black's bishop goes to f5 and g6 and white chases it with the h-pawn. Part of this gap is game length, since a shorter game gives its first moves more weight. Even so, the blue squares suggest that the 1800s reach the main line and the 1200s do not yet play it that much.
-
-\begin{figure}[htb]
-  \centering
-  \includegraphics[width=400pt]{figures/fig-story-board.png}
-  \caption{Compare groups, where moves land, Caro-Kann games only. Each board shows a square's
-    share of the group's moves; the third board is the difference (orange: more in A, blue: more in B).}
-  \label{fig:story-board}
-\end{figure}
 
 \paragraph{Which pieces survive? (T5)} On the survival board (Figure~\ref{fig:story-survival}),
 white's e-pawn survives only 14\% of games in A and 13\% in B: it goes in the exchange on e4 that
@@ -492,6 +484,13 @@ Data was sourced from \hyperlink{https://database.lichess.org/}{https://database
   \label{fig:compare-openings}
 \end{figure}
 
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/fig-story-board.png}
+  \caption{Use case: Compare groups, where moves land, Caro-Kann games only. Each board shows a square's
+    share of the group's moves; the third board is the difference (orange: more in A, blue: more in B).}
+  \label{fig:story-board}
+\end{figure}
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.7\linewidth]{figures/fig-story-habits.png}
